@@ -109,7 +109,6 @@
     .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(224,122,122,0.35); }
     .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(143,185,150,0.35); }
 
-    /* Kafelki podsekcji w Checklistach */
     .bucket-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -144,7 +143,6 @@
     }
     .bucket-tile.active .tile-icon { background: var(--accent-soft); color: var(--accent); }
 
-    /* Czerwona kropka powiadomienia */
     .notif-dot {
       position: absolute;
       top: 9px;
@@ -177,7 +175,6 @@
     }
     .check-btn.checked { background: var(--accent); border-color: var(--accent); }
 
-    /* Dni tygodnia (harmonogram rutyn) */
     .days-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
     .day-chip {
       padding: 8px 0; border-radius: 10px; border: 1px solid var(--border-strong);
@@ -186,7 +183,6 @@
     }
     .day-chip.active { background: var(--accent); color: #0e1410; border-color: var(--accent); }
 
-    /* Przyciski aparatu / galerii w Porządkach */
     .camera-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .camera-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
@@ -260,17 +256,36 @@
     </div>
   </div>
 
-  <!-- FULLSCREEN ONBOARDING (pojawia się przed aplikacją, jeśli brak konfiguracji) -->
+  <!-- KROK 1 PO LOGOWANIU: OBOWIĄZKOWY KLUCZ GEMINI API (tylko przy pierwszym razie na urządzeniu) -->
+  <div id="gemini-gate-screen" class="wrap hidden" style="padding-top: 56px;">
+    <div class="card col" style="gap: 14px; padding: 24px;">
+      <div>
+        <span class="badge badge-amber" style="margin-bottom:8px;">Krok 1 / 2 · Wymagane</span>
+        <h1 style="font-size:1.5rem;">Klucz API do Gemini</h1>
+        <p class="muted" style="margin-top:6px;">
+          Zanim zaczniemy konfigurację profilu, wpisz swój klucz Gemini API. Zapiszemy go tylko na tym urządzeniu — nie będziesz musiała go podawać ponownie przy kolejnych logowaniach.
+        </p>
+      </div>
+      <label class="muted">Klucz Gemini API (`AIza...`)</label>
+      <input id="gate-gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
+      <label class="muted">Model Gemini</label>
+      <input id="gate-gemini-model" type="text" value="gemini-2.5-flash" />
+      <button id="gate-gemini-save" class="btn btn-primary" type="button" onclick="saveGeminiGate()">Zapisz i przejdź do konfiguracji</button>
+      <p id="gate-gemini-err" class="muted" style="color: var(--danger);"></p>
+    </div>
+  </div>
+
+  <!-- KROK 2 PO LOGOWANIU: FULLSCREEN ONBOARDING (po kluczu Gemini, tylko przy pierwszym razie) -->
   <div id="onboarding-screen" class="wrap hidden" style="padding-top: 28px;">
     <div class="card col" style="gap: 14px; padding: 22px;">
       <div class="row-between">
         <div>
-          <span class="badge badge-accent">Pierwsza konfiguracja</span>
+          <span class="badge badge-accent">Krok 2 / 2 · Konfiguracja profilu</span>
           <h1 style="margin-top:6px;">Skalibrujmy NeuroApp</h1>
         </div>
         <button class="btn btn-sm" type="button" onclick="openSettings()">⚙️ AI</button>
       </div>
-      <p class="muted">Zanim wejdziesz do aplikacji, odpowiedz na 4 krótkie pytania. AI ułoży max 3 małe rutyny startowe (wersja bazowa + 5 min).</p>
+      <p class="muted">Odpowiedz na 4 krótkie pytania. AI ułoży max 3 małe rutyny startowe (wersja bazowa + 5 min).</p>
 
       <div class="col">
         <label class="muted">1. Co chcesz osiągnąć / zmienić w najbliższych 30 dniach?</label>
@@ -288,7 +303,7 @@
         <button class="btn btn-primary" type="button" onclick="runOnboardingAI()">Zaproponuj rutyny startowe</button>
         <div id="ob-result" class="hidden col" style="margin-top:6px;">
           <div id="ob-preview" class="ai-box"></div>
-          <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz i uruchom aplikację</button>
+          <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz profil i uruchom aplikację</button>
         </div>
         <button class="btn btn-sm" type="button" style="align-self:center; margin-top:4px;" onclick="skipOnboardingForNow()">Pomiń na razie (przejdź do aplikacji)</button>
       </div>
@@ -328,7 +343,6 @@
           </div>
         </div>
 
-        <!-- KAFELKI PODSEKCJI Z KROPKAMI -->
         <div class="bucket-grid">
           <button id="btile-priority" class="bucket-tile active" type="button" onclick="switchTaskBucket('priority')">
             <span id="dot-priority" class="notif-dot hidden"></span>
@@ -522,7 +536,7 @@
         <h2>Mam chaos w głowie</h2>
         <button class="btn btn-sm" type="button" onclick="closeAllModals()">✕</button>
       </div>
-      <p class="muted" style="margin-bottom:8px;">Wyrzuć wszystko, co Ci siedzi w głowie. AI rozbije to na Priorytety, Inne i Odłożone świadomie (a przy odpowiednich kafelkach pojawi się czerwona kropka).</p>
+      <p class="muted" style="margin-bottom:8px;">Wyrzuć wszystko, co Ci siedzi w głowie. AI rozbije to na Priorytety, Inne i Odłożone świadomie.</p>
       <textarea id="chaos-input" placeholder="Np. pranie, faktury, odpisać Grażynie, posprzątać biurko..."></textarea>
       <div class="row" style="margin-top:8px;">
         <button class="btn btn-primary" type="button" style="flex:1;" onclick="processChaos()">Uporządkuj z AI</button>
@@ -543,7 +557,7 @@
         <label class="muted">Godzina przypomnienia na dziennik wieczorny</label>
         <input id="set-journal-time" type="time" value="21:30" />
         <button class="btn btn-primary" type="button" onclick="saveSettings()">Zapisz ustawienia</button>
-        <button class="btn" type="button" onclick="openOnboardingScreen()">Otwórz konfigurację początkową (onboarding)</button>
+        <button class="btn" type="button" onclick="openOnboardingScreen()">Edytuj konfigurację początkową (onboarding)</button>
         <button class="btn btn-danger" type="button" onclick="handleLogout()">Wyloguj się</button>
       </div>
     </div>
@@ -571,8 +585,8 @@
   let routinesCache = [];
   let tasksCache = [];
   let suggestedOnboardingRoutines = [];
+  let cachedAppSettings = null;
 
-  // Kropki powiadomień (zapisywane lokalnie)
   let unreadBuckets = JSON.parse(localStorage.getItem('neuro_unread_buckets') || '{"priority":false,"other":false,"routine":false}');
 
   let declutterState = {
@@ -614,7 +628,6 @@
     if (el) el.textContent = msg || '';
   }
 
-  // --- KROPKI POWIADOMIEŃ ---
   function saveUnread() {
     localStorage.setItem('neuro_unread_buckets', JSON.stringify(unreadBuckets));
     renderUnreadDots();
@@ -640,7 +653,6 @@
     if (navDot) navDot.classList.toggle('hidden', !anyUnread);
   }
 
-  // --- SUPABASE LOADER ---
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
@@ -671,13 +683,12 @@
     return sb;
   }
 
-  // --- GEMINI API ---
   async function callGemini(prompt, imageB64 = null, mime = 'image/jpeg', jsonMode = false) {
     const key = localStorage.getItem('neuro_gemini_key');
     const model = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
     if (!key) {
-      openSettings();
-      throw new Error('Wpisz klucz Gemini API w Ustawieniach.');
+      openGeminiGate();
+      throw new Error('Wpisz klucz Gemini API, aby kontynuować.');
     }
     const parts = [{ text: prompt }];
     if (imageB64) parts.push({ inlineData: { mimeType: mime, data: imageB64 } });
@@ -691,7 +702,6 @@
     return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
   }
 
-  // --- AUTH ---
   async function init() {
     document.getElementById('login-view').classList.remove('hidden');
     const loginBtn = document.getElementById('login-btn');
@@ -730,18 +740,31 @@
     } finally { location.reload(); }
   }
 
-  // Sprawdza czy konfiguracja początkowa została zakończona (baza + localStorage)
+  // Przepływ: 1. Klucz Gemini API (tylko raz na urządzeniu) -> 2. Konfiguracja profilu -> 3. Aplikacja
   async function afterAuth() {
     document.getElementById('login-view').classList.add('hidden');
-    document.getElementById('set-gemini-key').value = localStorage.getItem('neuro_gemini_key') || '';
-    document.getElementById('set-gemini-model').value = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
+    const savedKey = (localStorage.getItem('neuro_gemini_key') || '').trim();
+    const savedModel = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
+
+    document.getElementById('set-gemini-key').value = savedKey;
+    document.getElementById('set-gemini-model').value = savedModel;
+    document.getElementById('gate-gemini-key').value = savedKey;
+    document.getElementById('gate-gemini-model').value = savedModel;
+
     const { data } = await sb.from('app_settings').select('*').eq('id', 1).maybeSingle();
-    const localDone = localStorage.getItem('neuro_onboarding_done') === '1';
-    const dbDone = Boolean(data?.onboarding_completed);
+    cachedAppSettings = data || null;
 
     if (data?.journal_reminder_time) {
       document.getElementById('set-journal-time').value = data.journal_reminder_time.slice(0,5);
     }
+
+    if (!savedKey) {
+      openGeminiGate();
+      return;
+    }
+
+    const localDone = localStorage.getItem('neuro_onboarding_done') === '1';
+    const dbDone = Boolean(data?.onboarding_completed);
 
     if (dbDone || localDone) {
       if (dbDone) localStorage.setItem('neuro_onboarding_done', '1');
@@ -751,10 +774,47 @@
     }
   }
 
-  function openOnboardingScreen() {
+  function openGeminiGate() {
     closeAllModals();
     document.getElementById('app-view').classList.add('hidden');
+    document.getElementById('onboarding-screen').classList.add('hidden');
+    document.getElementById('gemini-gate-screen').classList.remove('hidden');
+    document.getElementById('gate-gemini-err').textContent = '';
+  }
+
+  async function saveGeminiGate() {
+    const key = document.getElementById('gate-gemini-key').value.trim();
+    const model = document.getElementById('gate-gemini-model').value.trim() || 'gemini-2.5-flash';
+    if (!key) {
+      document.getElementById('gate-gemini-err').textContent = 'Wpisz klucz Gemini API, aby przejść dalej.';
+      return;
+    }
+    localStorage.setItem('neuro_gemini_key', key);
+    localStorage.setItem('neuro_gemini_model', model);
+    document.getElementById('set-gemini-key').value = key;
+    document.getElementById('set-gemini-model').value = model;
+    document.getElementById('gemini-gate-screen').classList.add('hidden');
+
+    const localDone = localStorage.getItem('neuro_onboarding_done') === '1';
+    const dbDone = Boolean(cachedAppSettings?.onboarding_completed);
+    if (dbDone || localDone) {
+      await enterMainApp();
+    } else {
+      openOnboardingScreen();
+    }
+  }
+
+  function openOnboardingScreen() {
+    closeAllModals();
+    document.getElementById('gemini-gate-screen').classList.add('hidden');
+    document.getElementById('app-view').classList.add('hidden');
     document.getElementById('onboarding-screen').classList.remove('hidden');
+    if (cachedAppSettings) {
+      if (cachedAppSettings.goal_30d) document.getElementById('ob-goal').value = cachedAppSettings.goal_30d;
+      if (cachedAppSettings.peak_energy_window) document.getElementById('ob-peak').value = cachedAppSettings.peak_energy_window;
+      if (cachedAppSettings.low_energy_window) document.getElementById('ob-low').value = cachedAppSettings.low_energy_window;
+      if (cachedAppSettings.main_drop_reasons) document.getElementById('ob-drop').value = cachedAppSettings.main_drop_reasons;
+    }
   }
 
   function skipOnboardingForNow() {
@@ -762,6 +822,7 @@
   }
 
   async function enterMainApp() {
+    document.getElementById('gemini-gate-screen').classList.add('hidden');
     document.getElementById('onboarding-screen').classList.add('hidden');
     document.getElementById('app-view').classList.remove('hidden');
     document.getElementById('task-date').value = currentDate;
@@ -775,15 +836,16 @@
 
   function openSettings() { openModal('modal-settings'); }
   async function saveSettings() {
-    localStorage.setItem('neuro_gemini_key', document.getElementById('set-gemini-key').value.trim());
-    localStorage.setItem('neuro_gemini_model', document.getElementById('set-gemini-model').value.trim() || 'gemini-2.5-flash');
+    const key = document.getElementById('set-gemini-key').value.trim();
+    const model = document.getElementById('set-gemini-model').value.trim() || 'gemini-2.5-flash';
+    if (key) localStorage.setItem('neuro_gemini_key', key);
+    localStorage.setItem('neuro_gemini_model', model);
     const jtime = document.getElementById('set-journal-time').value || '21:30';
     await sb.from('app_settings').update({ journal_reminder_time: jtime }).eq('id', 1);
     closeAllModals();
     toast('Ustawienia zapisane.');
   }
 
-  // --- NAVIGATION ---
   function switchTab(tab) {
     ['tasks','journal','declutter','ai'].forEach(t => {
       document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
@@ -804,7 +866,6 @@
     renderTasks();
   }
 
-  // --- ONBOARDING AI ---
   async function runOnboardingAI() {
     const goal = document.getElementById('ob-goal').value.trim();
     const peak = document.getElementById('ob-peak').value.trim();
@@ -836,19 +897,20 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
         schedule_type: 'daily', schedule_days: [], active: true
       });
     }
-    await sb.from('app_settings').update({
+    const payload = {
       onboarding_completed: true,
       goal_30d: document.getElementById('ob-goal').value.trim(),
       peak_energy_window: document.getElementById('ob-peak').value.trim(),
       low_energy_window: document.getElementById('ob-low').value.trim(),
       main_drop_reasons: document.getElementById('ob-drop').value.trim()
-    }).eq('id', 1);
+    };
+    await sb.from('app_settings').update(payload).eq('id', 1);
+    cachedAppSettings = { ...(cachedAppSettings || {}), ...payload };
     localStorage.setItem('neuro_onboarding_done', '1');
-    toast('Konfiguracja zapisana.');
+    toast('Profil zapisany.');
     await enterMainApp();
   }
 
-  // --- HARMONOGRAM RUTYN ---
   function isRoutineDueOnDate(r, isoDate) {
     const type = r.schedule_type || 'daily';
     const days = Array.isArray(r.schedule_days) ? r.schedule_days : [];
@@ -906,7 +968,6 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
     }
   }
 
-  // --- TASKS ---
   function toggleEnergyMode() {
     energyMode = energyMode === 'base' ? 'floor' : 'base';
     document.getElementById('energy-btn').textContent = energyMode === 'base' ? 'Tryb: Baza' : 'Tryb: 5 min';
@@ -1056,7 +1117,6 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
     } catch (e) { toast(e.message); }
   }
 
-  // --- CHAOS ---
   function openChaosModal() { openModal('modal-chaos'); }
   async function processChaos() {
     const text = document.getElementById('chaos-input').value.trim();
@@ -1085,7 +1145,6 @@ Rozłóż to na listy. Zwróć WYŁĄCZNIE JSON:
     } catch (e) { toast(e.message); }
   }
 
-  // --- JOURNAL ---
   function switchJournalSub(sub) {
     ['daily','weekly','history'].forEach(s => {
       document.getElementById(`journal-${s}`).classList.toggle('hidden', s !== sub);
@@ -1154,7 +1213,6 @@ Wypunktuj krótko: 1) które rutyny siadają, 2) co najczęściej przerywa ciąg
     `).join('') || '<p class="muted">Brak podsumowań tygodniowych.</p>';
   }
 
-  // --- DECLUTTER ---
   function fileToBase64(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -1257,7 +1315,6 @@ Na podstawie zdjęcia ułóż 6 konkretnych, drobnych kroków w logicznej kolejn
     `).join('') || '<p class="muted">Brak zakończonych sesji.</p>';
   }
 
-  // --- MANAGE ROUTINES ---
   function toggleRoutineScheduleUI() {
     const type = document.getElementById('r-schedule-type').value;
     document.getElementById('r-weekly-picker').classList.toggle('hidden', type !== 'weekly');
