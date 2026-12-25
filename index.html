@@ -1,1385 +1,2813 @@
 <!DOCTYPE html>
+
 <html lang="pl">
+
 <head>
+
   <meta charset="UTF-8" />
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
   <meta name="theme-color" content="#0f1115" />
+
   <title>NeuroApp</title>
+
   <link rel="manifest" href="manifest.json" />
+
   <script id="supabase-cdn" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
+
     :root {
+
       --bg: #0f1115;
+
       --bg-grad: radial-gradient(circle at 12% 0%, rgba(143,185,150,0.12), transparent 42%),
+
                  radial-gradient(circle at 92% 18%, rgba(224,164,88,0.09), transparent 38%),
+
                  #0f1115;
+
       --surface: rgba(24, 28, 36, 0.88);
+
       --surface-solid: #181c24;
+
       --surface-2: rgba(33, 39, 51, 0.92);
+
       --text: #f1f4f8;
+
       --muted: #98a2b3;
+
       --accent: #8fb996;
+
       --accent-soft: rgba(143,185,150,0.16);
+
       --amber: #e0a458;
+
       --amber-soft: rgba(224,164,88,0.16);
+
       --danger: #e07a7a;
+
       --danger-soft: rgba(224,122,122,0.16);
+
       --border: rgba(255,255,255,0.08);
+
       --border-strong: rgba(255,255,255,0.14);
+
       --radius: 18px;
+
       --radius-sm: 12px;
+
       --shadow: 0 10px 30px rgba(0,0,0,0.32);
+
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+
     body {
+
       background: var(--bg-grad);
+
       background-attachment: fixed;
+
       color: var(--text);
+
       min-height: 100vh;
+
       padding-bottom: 92px;
+
       line-height: 1.45;
+
     }
+
     button, input, textarea, select { font: inherit; color: inherit; }
+
     .hidden { display: none !important; }
+
     .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
+
     h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+
     h2 { font-size: 1.08rem; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
+
     h3 { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 18px 0 8px; }
+
     .muted { color: var(--muted); font-size: 0.87rem; }
 
+
+
     .card {
+
       background: var(--surface);
+
       backdrop-filter: blur(14px);
+
       -webkit-backdrop-filter: blur(14px);
+
       border: 1px solid var(--border);
+
       border-radius: var(--radius);
+
       padding: 16px;
+
       margin-bottom: 12px;
+
       box-shadow: var(--shadow);
+
     }
+
     .row { display: flex; gap: 8px; align-items: center; }
+
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
     .col { display: flex; flex-direction: column; gap: 10px; }
 
+
+
     .btn {
+
       background: var(--surface-2);
+
       border: 1px solid var(--border-strong);
+
       border-radius: var(--radius-sm);
+
       padding: 10px 14px;
+
       cursor: pointer;
+
       font-weight: 500;
+
       transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+
     }
+
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
     .btn:active { transform: scale(0.97); }
+
     .btn-primary {
+
       background: linear-gradient(135deg, #9ac4a1, #7aa682);
+
       color: #0d140f;
+
       border-color: transparent;
+
       font-weight: 700;
+
       box-shadow: 0 6px 18px rgba(143,185,150,0.22);
+
     }
+
     .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(224,164,88,0.38); font-weight: 600; }
+
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(224,122,122,0.35); }
+
     .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 10px; }
+
     .btn-icon { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; }
 
+
+
     input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], input[type="number"], textarea, select {
+
       width: 100%;
+
       background: rgba(10,12,16,0.55);
+
       border: 1px solid var(--border-strong);
+
       border-radius: var(--radius-sm);
+
       padding: 11px 13px;
+
       outline: none;
+
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
     }
+
     input:focus, textarea:focus, select:focus {
+
       border-color: var(--accent);
+
       box-shadow: 0 0 0 3px rgba(143,185,150,0.16);
+
     }
+
     textarea { resize: vertical; min-height: 78px; }
 
+
+
     .badge {
+
       display: inline-flex; align-items: center; gap: 4px;
+
       font-size: 0.72rem; font-weight: 600;
+
       padding: 3px 8px; border-radius: 999px;
+
       background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid var(--border);
+
     }
+
     .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(224,164,88,0.35); }
+
     .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(224,122,122,0.35); }
+
     .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(143,185,150,0.35); }
 
+
+
     .bucket-grid {
+
       display: grid;
+
       grid-template-columns: repeat(3, 1fr);
+
       gap: 10px;
+
       margin-bottom: 14px;
+
     }
+
     .bucket-tile {
+
       position: relative;
+
       background: var(--surface);
+
       border: 1px solid var(--border);
+
       border-radius: 16px;
+
       padding: 14px 10px;
+
       display: flex;
+
       flex-direction: column;
+
       align-items: center;
+
       gap: 6px;
+
       cursor: pointer;
+
       transition: all 0.16s ease;
+
       box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+
     }
+
     .bucket-tile .tile-icon {
+
       width: 38px; height: 38px; border-radius: 12px;
+
       background: rgba(255,255,255,0.05);
+
       display: grid; place-items: center; font-size: 1.2rem;
+
     }
+
     .bucket-tile .tile-label { font-size: 0.82rem; font-weight: 600; }
+
     .bucket-tile .tile-count { font-size: 0.72rem; color: var(--muted); }
+
     .bucket-tile.active {
+
       border-color: var(--accent);
+
       background: linear-gradient(180deg, rgba(143,185,150,0.16), rgba(24,28,36,0.92));
+
       box-shadow: 0 8px 24px rgba(143,185,150,0.16);
+
     }
+
     .bucket-tile.active .tile-icon { background: var(--accent-soft); color: var(--accent); }
 
+
+
     .notif-dot {
+
       position: absolute;
+
       top: 9px;
+
       right: 10px;
+
       width: 10px;
+
       height: 10px;
+
       border-radius: 50%;
+
       background: #ef5350;
+
       box-shadow: 0 0 0 3px rgba(239,83,80,0.22);
+
     }
+
+
 
     .task-item {
+
       background: var(--surface);
+
       border: 1px solid var(--border);
+
       border-radius: 15px;
+
       padding: 13px 14px;
+
       margin-bottom: 9px;
+
       display: flex;
+
       flex-direction: column;
+
       gap: 9px;
+
       transition: transform 0.12s ease, border-color 0.15s ease;
+
     }
+
     .task-item.done { opacity: 0.55; }
+
     .task-item.done .task-title { text-decoration: line-through; }
+
     .task-item.deferred { opacity: 0.72; border-style: dashed; }
+
     .check-btn {
+
       width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border-strong);
+
       background: rgba(255,255,255,0.02); cursor: pointer; flex-shrink: 0; display: grid; place-items: center;
+
       color: #0e1410; font-weight: 800; font-size: 0.88rem; transition: 0.14s;
+
     }
+
     .check-btn.checked { background: var(--accent); border-color: var(--accent); }
 
+
+
     .days-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+
     .day-chip {
+
       padding: 8px 0; border-radius: 10px; border: 1px solid var(--border-strong);
+
       background: rgba(10,12,16,0.45); color: var(--muted); font-size: 0.78rem; font-weight: 600;
+
       cursor: pointer; text-align: center;
+
     }
+
     .day-chip.active { background: var(--accent); color: #0e1410; border-color: var(--accent); }
 
+
+
     .camera-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
     .camera-btn {
+
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+
       padding: 16px 10px; border-radius: 14px; border: 1px dashed var(--border-strong);
+
       background: rgba(255,255,255,0.03); cursor: pointer; font-weight: 600; font-size: 0.86rem;
+
     }
+
     .camera-btn:active { transform: scale(0.98); }
 
+
+
     .topbar {
+
       display: flex; justify-content: space-between; align-items: center;
+
       padding: 16px 16px 8px; max-width: 680px; margin: 0 auto;
+
     }
+
     nav.bottom-nav {
+
       position: fixed; bottom: 0; left: 0; right: 0;
+
       background: rgba(15,17,21,0.88);
+
       border-top: 1px solid var(--border);
+
       display: grid; grid-template-columns: repeat(4, 1fr);
+
       padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+
       z-index: 50;
+
       backdrop-filter: blur(16px);
+
       -webkit-backdrop-filter: blur(16px);
+
     }
+
     nav.bottom-nav button {
+
       position: relative;
+
       background: transparent; border: none; color: var(--muted); font-size: 0.74rem;
+
       display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px;
+
       cursor: pointer; border-radius: 12px; transition: 0.15s;
+
     }
+
     nav.bottom-nav button.active { color: var(--accent); font-weight: 700; background: rgba(143,185,150,0.09); }
+
     .nav-icon { font-size: 1.2rem; }
+
     nav.bottom-nav .notif-dot { top: 4px; right: 24%; width: 8px; height: 8px; }
 
+
+
     .toast {
+
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+
       background: var(--surface-solid); border: 1px solid var(--accent); color: var(--text);
+
       padding: 10px 16px; border-radius: 12px; z-index: 120; font-size: 0.88rem;
+
       box-shadow: 0 12px 30px rgba(0,0,0,0.5); max-width: 92vw;
+
     }
+
     .preview-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; }
+
     .ai-box {
+
       background: rgba(143,185,150,0.08); border: 1px solid rgba(143,185,150,0.28);
+
       border-radius: 14px; padding: 13px; font-size: 0.92rem; white-space: pre-wrap;
+
     }
+
     .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+
     .pill-tabs button {
+
       padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+
       background: var(--surface); color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+
     }
+
     .pill-tabs button.active { background: var(--accent); color: #0e1410; border-color: var(--accent); }
+
     .modal-backdrop {
+
       position: fixed; inset: 0; background: rgba(0,0,0,0.58); z-index: 79; backdrop-filter: blur(4px);
+
     }
+
   </style>
+
 </head>
+
 <body>
+
+
 
   <div id="toast" class="toast hidden"></div>
 
-  <!-- LOGIN -->
-  <div id="login-view" class="wrap" style="padding-top: 72px;">
-    <div class="card col" style="gap: 14px; padding: 24px;">
-      <div>
-        <span class="badge badge-accent" style="margin-bottom:8px;">Prywatna przestrzeń</span>
-        <h1 style="font-size:1.7rem;">NeuroApp</h1>
-        <p class="muted" style="margin-top:4px;">Spokojny system nawyków, porządków i decyzji.</p>
-      </div>
-      <input id="login-email" type="email" placeholder="Twój e-mail" autocomplete="email" />
-      <input id="login-pass" type="password" placeholder="Hasło" autocomplete="current-password" />
-      <button id="login-btn" class="btn btn-primary" type="button">Zaloguj się</button>
-      <p id="login-err" class="muted" style="color: var(--danger);"></p>
-    </div>
-  </div>
 
-  <!-- KROK 1 PO LOGOWANIU: OBOWIĄZKOWY KLUCZ GEMINI API (tylko przy pierwszym razie na urządzeniu) -->
+
+  <!-- KROK 0 (PIERWSZY I OBOWIĄZKOWY, GDY BRAK KLUCZA API NA URZĄDZENIU) -->
+
   <div id="gemini-gate-screen" class="wrap hidden" style="padding-top: 56px;">
+
     <div class="card col" style="gap: 14px; padding: 24px;">
+
       <div>
-        <span class="badge badge-amber" style="margin-bottom:8px;">Krok 1 / 2 · Wymagane</span>
+
+        <span class="badge badge-amber" style="margin-bottom:8px;">Wymagane na start</span>
+
         <h1 style="font-size:1.5rem;">Klucz API do Gemini</h1>
+
         <p class="muted" style="margin-top:6px;">
-          Zanim zaczniemy konfigurację profilu, wpisz swój klucz Gemini API. Zapiszemy go tylko na tym urządzeniu — nie będziesz musiała go podawać ponownie przy kolejnych logowaniach.
+
+          Zanim się zalogujesz i zaczniesz konfigurację, wpisz swój klucz Gemini API. Zapisze się wyłącznie na tym urządzeniu — przy kolejnych wejściach to okno nie pojawi się ponownie.
+
         </p>
+
       </div>
-      <label class="muted">Klucz Gemini API (`AIza...`)</label>
+
+      <label class="muted">Klucz Gemini API (AIza...)</label>
+
       <input id="gate-gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
+
       <label class="muted">Model Gemini</label>
+
       <input id="gate-gemini-model" type="text" value="gemini-2.5-flash" />
-      <button id="gate-gemini-save" class="btn btn-primary" type="button" onclick="saveGeminiGate()">Zapisz i przejdź do konfiguracji</button>
+
+      <button id="gate-gemini-save" class="btn btn-primary" type="button" onclick="saveGeminiGate()">Zapisz klucz i przejdź dalej</button>
+
       <p id="gate-gemini-err" class="muted" style="color: var(--danger);"></p>
+
     </div>
+
   </div>
 
-  <!-- KROK 2 PO LOGOWANIU: FULLSCREEN ONBOARDING (po kluczu Gemini, tylko przy pierwszym razie) -->
-  <div id="onboarding-screen" class="wrap hidden" style="padding-top: 28px;">
-    <div class="card col" style="gap: 14px; padding: 22px;">
-      <div class="row-between">
-        <div>
-          <span class="badge badge-accent">Krok 2 / 2 · Konfiguracja profilu</span>
-          <h1 style="margin-top:6px;">Skalibrujmy NeuroApp</h1>
-        </div>
-        <button class="btn btn-sm" type="button" onclick="openSettings()">⚙️ AI</button>
+
+
+  <!-- LOGIN (pokazuje się dopiero po zapisaniu klucza API) -->
+
+  <div id="login-view" class="wrap hidden" style="padding-top: 72px;">
+
+    <div class="card col" style="gap: 14px; padding: 24px;">
+
+      <div>
+
+        <span class="badge badge-accent" style="margin-bottom:8px;">Prywatna przestrzeń</span>
+
+        <h1 style="font-size:1.7rem;">NeuroApp</h1>
+
+        <p class="muted" style="margin-top:4px;">Spokojny system nawyków, porządków i decyzji.</p>
+
       </div>
+
+      <input id="login-email" type="email" placeholder="Twój e-mail" autocomplete="email" />
+
+      <input id="login-pass" type="password" placeholder="Hasło" autocomplete="current-password" />
+
+      <button id="login-btn" class="btn btn-primary" type="button">Zaloguj się</button>
+
+      <p id="login-err" class="muted" style="color: var(--danger);"></p>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- ONBOARDING (po logowaniu, tylko jeśli profil nie był jeszcze skonfigurowany) -->
+
+  <div id="onboarding-screen" class="wrap hidden" style="padding-top: 28px;">
+
+    <div class="card col" style="gap: 14px; padding: 22px;">
+
+      <div class="row-between">
+
+        <div>
+
+          <span class="badge badge-accent">Konfiguracja profilu</span>
+
+          <h1 style="margin-top:6px;">Skalibrujmy NeuroApp</h1>
+
+        </div>
+
+        <button class="btn btn-sm" type="button" onclick="openSettings()">⚙️ AI</button>
+
+      </div>
+
       <p class="muted">Odpowiedz na 4 krótkie pytania. AI ułoży max 3 małe rutyny startowe (wersja bazowa + 5 min).</p>
 
+
+
       <div class="col">
+
         <label class="muted">1. Co chcesz osiągnąć / zmienić w najbliższych 30 dniach?</label>
+
         <textarea id="ob-goal" placeholder="Np. odzyskać spokój rano, regularnie domykać małe rzeczy..."></textarea>
 
+
+
         <label class="muted">2. Kiedy masz najwięcej energii?</label>
+
         <input id="ob-peak" type="text" placeholder="Np. rano 8–12" />
 
+
+
         <label class="muted">3. Kiedy spadasz z baterią?</label>
+
         <input id="ob-low" type="text" placeholder="Np. późne popołudnie 16–19" />
 
+
+
         <label class="muted">4. Co najczęściej przerywa Twoje rutyny?</label>
+
         <input id="ob-drop" type="text" placeholder="Np. nuda, za duży próg, brak czasu" />
 
+
+
         <button class="btn btn-primary" type="button" onclick="runOnboardingAI()">Zaproponuj rutyny startowe</button>
+
         <div id="ob-result" class="hidden col" style="margin-top:6px;">
+
           <div id="ob-preview" class="ai-box"></div>
+
           <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz profil i uruchom aplikację</button>
+
         </div>
+
         <button class="btn btn-sm" type="button" style="align-self:center; margin-top:4px;" onclick="skipOnboardingForNow()">Pomiń na razie (przejdź do aplikacji)</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- APP -->
+
   <div id="app-view" class="hidden">
+
     <header class="topbar">
+
       <div>
+
         <h1 id="page-title">Checklisty</h1>
+
         <p id="page-sub" class="muted"></p>
+
       </div>
+
       <div class="row">
+
         <button class="btn btn-amber btn-sm" type="button" onclick="openChaosModal()">✨ Chaos</button>
+
         <button class="btn btn-icon" type="button" onclick="openSettings()" title="Ustawienia">⚙️</button>
+
       </div>
+
     </header>
 
+
+
     <main class="wrap">
+
       <!-- TAB 1: ZADANIA -->
+
       <section id="tab-tasks">
+
         <div class="card">
+
           <div class="row-between" style="margin-bottom: 12px;">
+
             <input id="task-date" type="date" style="max-width: 170px;" onchange="loadTasksForDate()" />
+
             <button class="btn btn-sm" type="button" id="energy-btn" onclick="toggleEnergyMode()">Tryb: Baza</button>
+
           </div>
+
           <div class="col">
+
             <input id="new-task-title" type="text" placeholder="Dodaj nowe zadanie..." />
+
             <div class="row">
+
               <select id="new-task-bucket" style="max-width: 150px;">
+
                 <option value="priority">Priorytet</option>
+
                 <option value="other">Inne</option>
+
               </select>
+
               <button class="btn btn-primary" type="button" style="flex:1;" onclick="addTask()">Dodaj</button>
+
             </div>
+
           </div>
+
         </div>
+
+
 
         <div class="bucket-grid">
+
           <button id="btile-priority" class="bucket-tile active" type="button" onclick="switchTaskBucket('priority')">
+
             <span id="dot-priority" class="notif-dot hidden"></span>
+
             <span class="tile-icon">🎯</span>
+
             <span class="tile-label">Priorytety</span>
+
             <span id="count-priority" class="tile-count">0</span>
+
           </button>
+
           <button id="btile-other" class="bucket-tile" type="button" onclick="switchTaskBucket('other')">
+
             <span id="dot-other" class="notif-dot hidden"></span>
+
             <span class="tile-icon">📋</span>
+
             <span class="tile-label">Inne</span>
+
             <span id="count-other" class="tile-count">0</span>
+
           </button>
+
           <button id="btile-routine" class="bucket-tile" type="button" onclick="switchTaskBucket('routine')">
+
             <span id="dot-routine" class="notif-dot hidden"></span>
+
             <span class="tile-icon">🔄</span>
+
             <span class="tile-label">Rutyny</span>
+
             <span id="count-routine" class="tile-count">0</span>
+
           </button>
+
         </div>
+
+
 
         <div id="routine-alerts"></div>
+
         <div id="active-bucket-list"></div>
 
+
+
         <div id="deferred-wrap" class="hidden">
+
           <h3>Odłożone świadomie</h3>
+
           <div id="list-deferred"></div>
+
         </div>
+
       </section>
+
+
 
       <!-- TAB 2: DZIENNIK -->
+
       <section id="tab-journal" class="hidden">
+
         <div class="pill-tabs">
+
           <button id="jtab-daily" class="active" type="button" onclick="switchJournalSub('daily')">Wieczorny dziennik</button>
+
           <button id="jtab-weekly" type="button" onclick="switchJournalSub('weekly')">Tydzień w pigułce</button>
+
           <button id="jtab-history" type="button" onclick="switchJournalSub('history')">Historia</button>
+
         </div>
+
+
 
         <div id="journal-daily">
+
           <div class="card col">
+
             <div class="row-between">
+
               <h2 style="margin:0;">3 pytania na koniec dnia</h2>
+
               <span id="journal-step-badge" class="badge badge-accent">Krok 1 / 3</span>
+
             </div>
+
             <div id="jstep-1" class="col">
+
               <label class="muted">1. Co udało się dzisiaj wykonać?</label>
+
               <textarea id="j-q1" placeholder="Nawet drobne rzeczy..."></textarea>
+
               <button class="btn btn-primary" type="button" onclick="journalNext(2)">Dalej</button>
+
             </div>
+
             <div id="jstep-2" class="col hidden">
+
               <label class="muted">2. Co się nie udało i jakie były przyczyny?</label>
+
               <textarea id="j-q2" placeholder="Bez biczowania — same fakty i przyczyny..."></textarea>
+
               <div class="row">
+
                 <button class="btn" type="button" onclick="journalNext(1)">Wstecz</button>
+
                 <button class="btn btn-primary" type="button" style="flex:1;" onclick="journalNext(3)">Dalej</button>
+
               </div>
+
             </div>
+
             <div id="jstep-3" class="col hidden">
+
               <label class="muted">3. Jaki ogólnie był dzień (obowiązki, chęci, energia)?</label>
+
               <textarea id="j-q3" placeholder="Np. mało snu, dużo bodźców, wysoka energia rano..."></textarea>
+
               <div class="row">
+
                 <button class="btn" type="button" onclick="journalNext(2)">Wstecz</button>
+
                 <button class="btn btn-primary" type="button" style="flex:1;" onclick="submitJournal()">Zapisz i podsumuj z AI</button>
+
               </div>
+
             </div>
+
           </div>
+
           <div id="journal-ai-result" class="hidden card">
+
             <h2>Podsumowanie i korekta AI</h2>
+
             <div id="journal-ai-text" class="ai-box"></div>
+
           </div>
+
         </div>
+
+
 
         <div id="journal-weekly" class="hidden">
+
           <div class="card col">
+
             <h2>Tydzień w pigułce</h2>
+
             <p class="muted">Na podstawie ostatnich 7 dni z dziennika i rutyn AI wskaże, co siada, co przerywa ciągłość i 1 korektę na kolejny tydzień.</p>
+
             <button class="btn btn-primary" type="button" onclick="generateWeeklyReview()">Generuj podsumowanie tygodnia</button>
+
           </div>
+
           <div id="weekly-list"></div>
+
         </div>
+
+
 
         <div id="journal-history" class="hidden">
+
           <div id="journal-history-list"></div>
+
         </div>
+
       </section>
+
+
 
       <!-- TAB 3: PORZĄDKI -->
+
       <section id="tab-declutter" class="hidden">
+
         <div class="card col">
+
           <h2>Porządki krok po kroku</h2>
+
           <p class="muted">Zdjęcia <strong>nie są zapisywane</strong> w bazie — idą tylko na bieżąco do analizy AI. Na końcu zostaje samo podsumowanie.</p>
 
+
+
           <input id="declutter-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDeclutterImage(event)" />
+
           <input id="declutter-gallery" type="file" accept="image/*" class="hidden" onchange="handleDeclutterImage(event)" />
 
+
+
           <div class="camera-actions">
+
             <button class="camera-btn" type="button" onclick="document.getElementById('declutter-camera').click()">
+
               <span style="font-size:1.5rem;">📷</span>
+
               <span>Zrób zdjęcie</span>
+
             </button>
+
             <button class="camera-btn" type="button" onclick="document.getElementById('declutter-gallery').click()">
+
               <span style="font-size:1.5rem;">🖼️</span>
+
               <span>Wybierz z pliku</span>
+
             </button>
+
           </div>
+
+
 
           <img id="declutter-preview" class="preview-img hidden" alt="Podgląd" />
+
         </div>
+
+
 
         <div id="declutter-setup" class="card col hidden">
+
           <h2>Zanim zaczniemy: 2 pytania</h2>
+
           <input id="declutter-goal" type="text" placeholder="1. Co dokładnie chcesz tu osiągnąć?" />
+
           <input id="declutter-idea" type="text" placeholder="2. Czy masz już jakiś swój pomysł? (opcjonalnie)" />
+
           <button class="btn btn-primary" type="button" onclick="startDeclutterSession()">Rozpocznij (1 krok na raz)</button>
+
         </div>
+
+
 
         <div id="declutter-active" class="card col hidden">
+
           <div class="row-between">
+
             <span class="badge badge-accent" id="declutter-step-badge">Krok 1</span>
+
             <span class="muted" id="declutter-checkpoint-info"></span>
+
           </div>
+
           <div id="declutter-step-text" class="ai-box"></div>
+
           <div id="declutter-checkpoint-box" class="hidden col">
+
             <p class="muted">Czas na weryfikację postępu — zrób lub wybierz aktualne zdjęcie:</p>
+
             <input id="declutter-cp-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleCheckpointImage(event)" />
+
             <input id="declutter-cp-gallery" type="file" accept="image/*" class="hidden" onchange="handleCheckpointImage(event)" />
+
             <div class="camera-actions">
+
               <button class="camera-btn" type="button" onclick="document.getElementById('declutter-cp-camera').click()">📷 Zrób zdjęcie</button>
+
               <button class="camera-btn" type="button" onclick="document.getElementById('declutter-cp-gallery').click()">🖼️ Z pliku</button>
+
             </div>
+
           </div>
+
           <div class="row">
+
             <button class="btn btn-primary" type="button" style="flex:1;" onclick="nextDeclutterStep()">Wykonane → następny krok</button>
+
             <button class="btn btn-danger" type="button" onclick="finishDeclutterSession()">Zakończ</button>
+
           </div>
+
         </div>
+
+
 
         <h3>Zapisane podsumowania</h3>
+
         <div id="declutter-history"></div>
+
       </section>
+
+
 
       <!-- TAB 4: RUTYNY I HARMONOGRAM -->
+
       <section id="tab-ai" class="hidden">
+
         <div class="card col">
+
           <h2>Dodaj stałą rutynę</h2>
+
           <input id="r-title" type="text" placeholder="Nazwa rutyny" />
+
           <input id="r-base" type="text" placeholder="Wersja bazowa (normalny dzień)" />
+
           <input id="r-floor" type="text" placeholder="Wersja minimalna 5 min (gorszy dzień)" />
 
+
+
           <div class="row">
+
             <select id="r-schedule-type" onchange="toggleRoutineScheduleUI()">
+
               <option value="daily">Codziennie</option>
+
               <option value="weekly">Wybrane dni tygodnia</option>
+
               <option value="monthly">Raz w miesiącu</option>
+
             </select>
+
             <input id="r-reminder-time" type="time" style="max-width: 130px;" title="Godzina przypomnienia" />
+
           </div>
+
+
 
           <div id="r-weekly-picker" class="hidden col">
+
             <span class="muted" style="font-size:0.8rem;">Wybierz dni tygodnia:</span>
+
             <div class="days-picker">
+
               <button type="button" class="day-chip" data-day="1" onclick="toggleDayChip(this)">Pn</button>
+
               <button type="button" class="day-chip" data-day="2" onclick="toggleDayChip(this)">Wt</button>
+
               <button type="button" class="day-chip" data-day="3" onclick="toggleDayChip(this)">Śr</button>
+
               <button type="button" class="day-chip" data-day="4" onclick="toggleDayChip(this)">Cz</button>
+
               <button type="button" class="day-chip" data-day="5" onclick="toggleDayChip(this)">Pt</button>
+
               <button type="button" class="day-chip" data-day="6" onclick="toggleDayChip(this)">Sb</button>
+
               <button type="button" class="day-chip" data-day="0" onclick="toggleDayChip(this)">Nd</button>
+
             </div>
+
           </div>
+
+
 
           <div id="r-monthly-picker" class="hidden row">
+
             <label class="muted" style="white-space:nowrap;">Dzień miesiąca:</label>
+
             <input id="r-month-day" type="number" min="1" max="31" value="1" style="max-width:90px;" />
+
           </div>
 
+
+
           <button class="btn btn-primary" type="button" onclick="addRoutineManual()">Zapisz rutynę</button>
+
         </div>
 
+
+
         <h3>Aktywne rutyny</h3>
+
         <div id="manage-routines-list"></div>
+
       </section>
+
     </main>
 
+
+
     <!-- MODAL BACKDROP -->
+
     <div id="modal-backdrop" class="modal-backdrop hidden" onclick="closeAllModals()"></div>
 
+
+
     <!-- MODAL: CHAOS -->
+
     <div id="modal-chaos" class="card hidden" style="position:fixed; left:16px; right:16px; bottom:94px; max-width:648px; margin:0 auto; z-index:90;">
+
       <div class="row-between" style="margin-bottom:8px;">
+
         <h2>Mam chaos w głowie</h2>
+
         <button class="btn btn-sm" type="button" onclick="closeAllModals()">✕</button>
+
       </div>
+
       <p class="muted" style="margin-bottom:8px;">Wyrzuć wszystko, co Ci siedzi w głowie. AI rozbije to na Priorytety, Inne i Odłożone świadomie.</p>
+
       <textarea id="chaos-input" placeholder="Np. pranie, faktury, odpisać Grażynie, posprzątać biurko..."></textarea>
+
       <div class="row" style="margin-top:8px;">
+
         <button class="btn btn-primary" type="button" style="flex:1;" onclick="processChaos()">Uporządkuj z AI</button>
+
       </div>
+
     </div>
+
+
 
     <!-- MODAL: SETTINGS -->
+
     <div id="modal-settings" class="card hidden" style="position:fixed; left:16px; right:16px; bottom:94px; max-width:648px; margin:0 auto; z-index:90;">
+
       <div class="row-between" style="margin-bottom:8px;">
+
         <h2>Ustawienia</h2>
+
         <button class="btn btn-sm" type="button" onclick="closeAllModals()">✕</button>
+
       </div>
+
       <div class="col">
+
         <label class="muted">Klucz Gemini API (zapisywany wyłącznie lokalnie na tym urządzeniu)</label>
+
         <input id="set-gemini-key" type="password" placeholder="AIza..." />
+
         <label class="muted">Model Gemini</label>
+
         <input id="set-gemini-model" type="text" value="gemini-2.5-flash" />
+
         <label class="muted">Godzina przypomnienia na dziennik wieczorny</label>
+
         <input id="set-journal-time" type="time" value="21:30" />
+
         <button class="btn btn-primary" type="button" onclick="saveSettings()">Zapisz ustawienia</button>
+
         <button class="btn" type="button" onclick="openOnboardingScreen()">Edytuj konfigurację początkową (onboarding)</button>
+
         <button class="btn btn-danger" type="button" onclick="handleLogout()">Wyloguj się</button>
+
       </div>
+
     </div>
 
+
+
     <nav class="bottom-nav">
+
       <button id="nav-tasks" class="active" type="button" onclick="switchTab('tasks')">
+
         <span id="nav-dot-tasks" class="notif-dot hidden"></span>
+
         <span class="nav-icon">✓</span>Zadania
+
       </button>
+
       <button id="nav-journal" type="button" onclick="switchTab('journal')"><span class="nav-icon">✎</span>Dziennik</button>
+
       <button id="nav-declutter" type="button" onclick="switchTab('declutter')"><span class="nav-icon">◎</span>Porządki</button>
+
       <button id="nav-ai" type="button" onclick="switchTab('ai')"><span class="nav-icon">↻</span>Rutyny</button>
+
     </nav>
+
   </div>
 
+
+
 <script>
+
   const SUPABASE_URL = 'https://ujvyqvoyybngkwmwrulg.supabase.co';
+
   const SUPABASE_KEY = 'sb_publishable_0mAefLQPum_ksmK6KrfxJw_BvxL5O8k';
+
   const DAY_NAMES = { 1:'Pn', 2:'Wt', 3:'Śr', 4:'Cz', 5:'Pt', 6:'Sb', 0:'Nd' };
 
+
+
   let sb = null;
+
   let energyMode = 'base';
+
   let currentDate = todayISO();
+
   let activeTaskBucket = 'priority';
+
   let routinesCache = [];
+
   let tasksCache = [];
+
   let suggestedOnboardingRoutines = [];
+
   let cachedAppSettings = null;
+
+
 
   let unreadBuckets = JSON.parse(localStorage.getItem('neuro_unread_buckets') || '{"priority":false,"other":false,"routine":false}');
 
+
+
   let declutterState = {
+
     imageB64: null, mime: 'image/jpeg', goal: '', idea: '',
+
     steps: [], index: 0, checkpoints: 0
+
   };
 
+
+
   if ('serviceWorker' in navigator) {
+
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+
   }
+
+
+
+  function hasGeminiKey() {
+
+    return Boolean((localStorage.getItem('neuro_gemini_key') || '').trim());
+
+  }
+
+
 
   function todayISO() {
+
     const d = new Date();
+
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
   }
+
   function addDays(iso, delta) {
+
     const d = new Date(iso + 'T12:00:00');
+
     d.setDate(d.getDate() + delta);
+
     return d.toISOString().slice(0, 10);
+
   }
+
   function toast(msg) {
+
     const el = document.getElementById('toast');
+
     el.textContent = msg;
+
     el.classList.remove('hidden');
+
     setTimeout(() => el.classList.add('hidden'), 3200);
+
   }
+
   function closeAllModals() {
+
     document.getElementById('modal-backdrop').classList.add('hidden');
+
     document.getElementById('modal-chaos').classList.add('hidden');
+
     document.getElementById('modal-settings').classList.add('hidden');
+
   }
+
   function openModal(id) {
+
     closeAllModals();
+
     document.getElementById('modal-backdrop').classList.remove('hidden');
+
     document.getElementById(id).classList.remove('hidden');
+
   }
+
   function setLoginError(msg) {
+
     const el = document.getElementById('login-err');
+
     if (el) el.textContent = msg || '';
+
   }
+
+
 
   function saveUnread() {
+
     localStorage.setItem('neuro_unread_buckets', JSON.stringify(unreadBuckets));
+
     renderUnreadDots();
+
   }
+
   function markBucketUnread(bucket) {
+
     if (activeTaskBucket === bucket && !document.getElementById('tab-tasks').classList.contains('hidden')) return;
+
     unreadBuckets[bucket] = true;
+
     saveUnread();
+
   }
+
   function clearBucketUnread(bucket) {
+
     if (unreadBuckets[bucket]) {
+
       unreadBuckets[bucket] = false;
+
       saveUnread();
+
     }
+
   }
+
   function renderUnreadDots() {
+
     ['priority','other','routine'].forEach(b => {
+
       const el = document.getElementById(`dot-${b}`);
+
       if (el) el.classList.toggle('hidden', !unreadBuckets[b]);
+
     });
+
     const anyUnread = unreadBuckets.priority || unreadBuckets.other || unreadBuckets.routine;
+
     const navDot = document.getElementById('nav-dot-tasks');
+
     if (navDot) navDot.classList.toggle('hidden', !anyUnread);
+
   }
+
+
 
   function loadScript(src) {
+
     return new Promise((resolve, reject) => {
+
       const s = document.createElement('script');
+
       s.src = src; s.async = true;
+
       s.onload = () => resolve();
+
       s.onerror = () => reject(new Error(`Nie udało się wczytać: ${src}`));
+
       document.head.appendChild(s);
+
     });
+
   }
+
   async function ensureSupabaseClient() {
+
     if (sb) return sb;
+
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+
       const fallbacks = [
+
         'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
+
         'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'
+
       ];
+
       for (const url of fallbacks) {
+
         try {
+
           await loadScript(url);
+
           if (window.supabase && typeof window.supabase.createClient === 'function') break;
+
         } catch (_) {}
+
       }
+
     }
+
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+
       throw new Error('Brak dostępu do biblioteki Supabase (sprawdź blokowanie skryptów lub sieć).');
+
     }
+
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     return sb;
+
   }
+
+
 
   async function callGemini(prompt, imageB64 = null, mime = 'image/jpeg', jsonMode = false) {
-    const key = localStorage.getItem('neuro_gemini_key');
+
+    const key = (localStorage.getItem('neuro_gemini_key') || '').trim();
+
     const model = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
+
     if (!key) {
-      openGeminiGate();
+
+      showGeminiGate();
+
       throw new Error('Wpisz klucz Gemini API, aby kontynuować.');
+
     }
+
     const parts = [{ text: prompt }];
+
     if (imageB64) parts.push({ inlineData: { mimeType: mime, data: imageB64 } });
+
     const body = { contents: [{ parts }] };
+
     if (jsonMode) body.generationConfig = { responseMimeType: 'application/json' };
+
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+
     });
+
     const data = await res.json();
+
     if (!res.ok) throw new Error(data.error?.message || 'Błąd Gemini API');
+
     return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
   }
 
-  async function init() {
-    document.getElementById('login-view').classList.remove('hidden');
-    const loginBtn = document.getElementById('login-btn');
-    if (loginBtn) loginBtn.addEventListener('click', handleLogin);
-    try {
-      const client = await ensureSupabaseClient();
-      const { data: { session }, error } = await client.auth.getSession();
-      if (error) return setLoginError(error.message);
-      if (session) await afterAuth();
-    } catch (err) {
-      setLoginError(err.message || 'Błąd inicjalizacji logowania.');
-    }
-  }
-  async function handleLogin() {
-    const btn = document.getElementById('login-btn');
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-pass').value;
-    setLoginError('');
-    if (!email || !password) return setLoginError('Wpisz e-mail i hasło.');
-    if (btn) btn.disabled = true;
-    try {
-      const client = await ensureSupabaseClient();
-      const { error } = await client.auth.signInWithPassword({ email, password });
-      if (error) return setLoginError(error.message);
-      await afterAuth();
-    } catch (err) {
-      setLoginError(err.message || 'Nie udało się zalogować.');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-  async function handleLogout() {
-    try {
-      const client = await ensureSupabaseClient();
-      await client.auth.signOut();
-    } finally { location.reload(); }
-  }
 
-  // Przepływ: 1. Klucz Gemini API (tylko raz na urządzeniu) -> 2. Konfiguracja profilu -> 3. Aplikacja
-  async function afterAuth() {
-    document.getElementById('login-view').classList.add('hidden');
-    const savedKey = (localStorage.getItem('neuro_gemini_key') || '').trim();
-    const savedModel = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
 
-    document.getElementById('set-gemini-key').value = savedKey;
-    document.getElementById('set-gemini-model').value = savedModel;
-    document.getElementById('gate-gemini-key').value = savedKey;
-    document.getElementById('gate-gemini-model').value = savedModel;
+  function showGeminiGate() {
 
-    const { data } = await sb.from('app_settings').select('*').eq('id', 1).maybeSingle();
-    cachedAppSettings = data || null;
-
-    if (data?.journal_reminder_time) {
-      document.getElementById('set-journal-time').value = data.journal_reminder_time.slice(0,5);
-    }
-
-    if (!savedKey) {
-      openGeminiGate();
-      return;
-    }
-
-    const localDone = localStorage.getItem('neuro_onboarding_done') === '1';
-    const dbDone = Boolean(data?.onboarding_completed);
-
-    if (dbDone || localDone) {
-      if (dbDone) localStorage.setItem('neuro_onboarding_done', '1');
-      await enterMainApp();
-    } else {
-      openOnboardingScreen();
-    }
-  }
-
-  function openGeminiGate() {
     closeAllModals();
-    document.getElementById('app-view').classList.add('hidden');
+
+    document.getElementById('login-view').classList.add('hidden');
+
     document.getElementById('onboarding-screen').classList.add('hidden');
+
+    document.getElementById('app-view').classList.add('hidden');
+
     document.getElementById('gemini-gate-screen').classList.remove('hidden');
+
     document.getElementById('gate-gemini-err').textContent = '';
+
+    const keyInput = document.getElementById('gate-gemini-key');
+
+    if (keyInput) keyInput.focus();
+
   }
+
+
 
   async function saveGeminiGate() {
+
     const key = document.getElementById('gate-gemini-key').value.trim();
+
     const model = document.getElementById('gate-gemini-model').value.trim() || 'gemini-2.5-flash';
+
+    const errEl = document.getElementById('gate-gemini-err');
+
     if (!key) {
-      document.getElementById('gate-gemini-err').textContent = 'Wpisz klucz Gemini API, aby przejść dalej.';
+
+      errEl.textContent = 'Klucz API jest obowiązkowy — wpisz go, aby przejść dalej.';
+
       return;
+
     }
+
+    errEl.textContent = '';
+
     localStorage.setItem('neuro_gemini_key', key);
+
     localStorage.setItem('neuro_gemini_model', model);
+
     document.getElementById('set-gemini-key').value = key;
+
     document.getElementById('set-gemini-model').value = model;
+
     document.getElementById('gemini-gate-screen').classList.add('hidden');
+
+
+
+    try {
+
+      const client = await ensureSupabaseClient();
+
+      const { data: { session } } = await client.auth.getSession();
+
+      if (session) {
+
+        await afterAuth();
+
+      } else {
+
+        document.getElementById('login-view').classList.remove('hidden');
+
+      }
+
+    } catch (err) {
+
+      setLoginError(err.message || 'Błąd połączenia po zapisaniu klucza.');
+
+      document.getElementById('login-view').classList.remove('hidden');
+
+    }
+
+  }
+
+
+
+  async function init() {
+
+    const loginBtn = document.getElementById('login-btn');
+
+    if (loginBtn) loginBtn.addEventListener('click', handleLogin);
+
+
+
+    // 1. Najpierw obowiązkowy klucz API — jeśli go nie ma, nic innego się nie pokazuje
+
+    if (!hasGeminiKey()) {
+
+      showGeminiGate();
+
+      return;
+
+    }
+
+
+
+    // 2. Klucz jest zapisany -> pokazujemy logowanie i sprawdzamy sesję
+
+    document.getElementById('login-view').classList.remove('hidden');
+
+    try {
+
+      const client = await ensureSupabaseClient();
+
+      const { data: { session }, error } = await client.auth.getSession();
+
+      if (error) return setLoginError(error.message);
+
+      if (session) await afterAuth();
+
+    } catch (err) {
+
+      setLoginError(err.message || 'Błąd inicjalizacji logowania.');
+
+    }
+
+  }
+
+
+
+  async function handleLogin() {
+
+    const btn = document.getElementById('login-btn');
+
+    const email = document.getElementById('login-email').value.trim();
+
+    const password = document.getElementById('login-pass').value;
+
+    setLoginError('');
+
+    if (!email || !password) return setLoginError('Wpisz e-mail i hasło.');
+
+    if (btn) btn.disabled = true;
+
+    try {
+
+      const client = await ensureSupabaseClient();
+
+      const { error } = await client.auth.signInWithPassword({ email, password });
+
+      if (error) return setLoginError(error.message);
+
+      await afterAuth();
+
+    } catch (err) {
+
+      setLoginError(err.message || 'Nie udało się zalogować.');
+
+    } finally {
+
+      if (btn) btn.disabled = false;
+
+    }
+
+  }
+
+
+
+  async function handleLogout() {
+
+    try {
+
+      const client = await ensureSupabaseClient();
+
+      await client.auth.signOut();
+
+    } finally { location.reload(); }
+
+  }
+
+
+
+  async function afterAuth() {
+
+    if (!hasGeminiKey()) {
+
+      showGeminiGate();
+
+      return;
+
+    }
+
+    document.getElementById('login-view').classList.add('hidden');
+
+    const savedKey = (localStorage.getItem('neuro_gemini_key') || '').trim();
+
+    const savedModel = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
+
+
+
+    document.getElementById('set-gemini-key').value = savedKey;
+
+    document.getElementById('set-gemini-model').value = savedModel;
+
+    document.getElementById('gate-gemini-key').value = savedKey;
+
+    document.getElementById('gate-gemini-model').value = savedModel;
+
+
+
+    const { data } = await sb.from('app_settings').select('*').eq('id', 1).maybeSingle();
+
+    cachedAppSettings = data || null;
+
+
+
+    if (data?.journal_reminder_time) {
+
+      document.getElementById('set-journal-time').value = data.journal_reminder_time.slice(0,5);
+
+    }
+
+
 
     const localDone = localStorage.getItem('neuro_onboarding_done') === '1';
-    const dbDone = Boolean(cachedAppSettings?.onboarding_completed);
+
+    const dbDone = Boolean(data?.onboarding_completed);
+
+
+
     if (dbDone || localDone) {
+
+      if (dbDone) localStorage.setItem('neuro_onboarding_done', '1');
+
       await enterMainApp();
+
     } else {
+
       openOnboardingScreen();
+
     }
+
   }
+
+
 
   function openOnboardingScreen() {
+
     closeAllModals();
+
     document.getElementById('gemini-gate-screen').classList.add('hidden');
+
     document.getElementById('app-view').classList.add('hidden');
+
     document.getElementById('onboarding-screen').classList.remove('hidden');
+
     if (cachedAppSettings) {
+
       if (cachedAppSettings.goal_30d) document.getElementById('ob-goal').value = cachedAppSettings.goal_30d;
+
       if (cachedAppSettings.peak_energy_window) document.getElementById('ob-peak').value = cachedAppSettings.peak_energy_window;
+
       if (cachedAppSettings.low_energy_window) document.getElementById('ob-low').value = cachedAppSettings.low_energy_window;
+
       if (cachedAppSettings.main_drop_reasons) document.getElementById('ob-drop').value = cachedAppSettings.main_drop_reasons;
+
     }
+
   }
+
+
 
   function skipOnboardingForNow() {
+
     enterMainApp();
+
   }
+
+
 
   async function enterMainApp() {
+
     document.getElementById('gemini-gate-screen').classList.add('hidden');
+
     document.getElementById('onboarding-screen').classList.add('hidden');
+
     document.getElementById('app-view').classList.remove('hidden');
+
     document.getElementById('task-date').value = currentDate;
+
     await loadRoutines();
+
     await carryoverAndSeedToday();
+
     await loadTasksForDate();
+
     renderUnreadDots();
+
     loadJournalHistory();
+
     loadDeclutterHistory();
+
   }
+
+
 
   function openSettings() { openModal('modal-settings'); }
+
   async function saveSettings() {
+
     const key = document.getElementById('set-gemini-key').value.trim();
+
     const model = document.getElementById('set-gemini-model').value.trim() || 'gemini-2.5-flash';
+
     if (key) localStorage.setItem('neuro_gemini_key', key);
+
     localStorage.setItem('neuro_gemini_model', model);
+
     const jtime = document.getElementById('set-journal-time').value || '21:30';
+
     await sb.from('app_settings').update({ journal_reminder_time: jtime }).eq('id', 1);
+
     closeAllModals();
+
     toast('Ustawienia zapisane.');
+
   }
+
+
 
   function switchTab(tab) {
+
     ['tasks','journal','declutter','ai'].forEach(t => {
+
       document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+
       document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+
     });
+
     const titles = { tasks: 'Checklisty', journal: 'Dziennik', declutter: 'Porządki', ai: 'Rutyny' };
+
     document.getElementById('page-title').textContent = titles[tab];
+
     if (tab === 'tasks') clearBucketUnread(activeTaskBucket);
+
     if (tab === 'ai') renderManageRoutines();
+
   }
+
+
 
   function switchTaskBucket(bucket) {
+
     activeTaskBucket = bucket;
+
     ['priority','other','routine'].forEach(b => {
+
       document.getElementById(`btile-${b}`).classList.toggle('active', b === bucket);
+
     });
+
     clearBucketUnread(bucket);
+
     renderTasks();
+
   }
+
+
 
   async function runOnboardingAI() {
+
     const goal = document.getElementById('ob-goal').value.trim();
+
     const peak = document.getElementById('ob-peak').value.trim();
+
     const low = document.getElementById('ob-low').value.trim();
+
     const drop = document.getElementById('ob-drop').value.trim();
+
     if (!goal) return toast('Wpisz swój cel na 30 dni.');
+
     try {
+
       toast('Dobieram rutyny...');
+
       const prompt = `Jesteś pragmatycznym asystentem od neuroplastyczności i walki ze słomianym zapałem.
+
 Cel na 30 dni: ${goal}
+
 Szczyt energii: ${peak}
+
 Spadek energii: ${low}
+
 Powody przerywania rutyn: ${drop}
+
 Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSON w formacie:
+
 {"routines":[{"title":"...","base_version":"...","floor_version":"wersja 5 min..."}]}`;
+
       const raw = await callGemini(prompt, null, 'image/jpeg', true);
+
       const parsed = JSON.parse(raw);
+
       suggestedOnboardingRoutines = (parsed.routines || []).slice(0, 3);
+
       document.getElementById('ob-preview').textContent = suggestedOnboardingRoutines
+
         .map((r, i) => `${i+1}. ${r.title}\n   Baza: ${r.base_version}\n   Minimum: ${r.floor_version}`)
+
         .join('\n\n');
+
       document.getElementById('ob-result').classList.remove('hidden');
+
     } catch (e) { toast(e.message); }
+
   }
+
   async function saveOnboardingRoutines() {
+
     for (const r of suggestedOnboardingRoutines) {
+
       await sb.from('routines').insert({
+
         title: r.title, base_version: r.base_version, floor_version: r.floor_version,
+
         schedule_type: 'daily', schedule_days: [], active: true
+
       });
+
     }
+
     const payload = {
+
       onboarding_completed: true,
+
       goal_30d: document.getElementById('ob-goal').value.trim(),
+
       peak_energy_window: document.getElementById('ob-peak').value.trim(),
+
       low_energy_window: document.getElementById('ob-low').value.trim(),
+
       main_drop_reasons: document.getElementById('ob-drop').value.trim()
+
     };
+
     await sb.from('app_settings').update(payload).eq('id', 1);
+
     cachedAppSettings = { ...(cachedAppSettings || {}), ...payload };
+
     localStorage.setItem('neuro_onboarding_done', '1');
+
     toast('Profil zapisany.');
+
     await enterMainApp();
+
   }
+
+
 
   function isRoutineDueOnDate(r, isoDate) {
+
     const type = r.schedule_type || 'daily';
+
     const days = Array.isArray(r.schedule_days) ? r.schedule_days : [];
+
     const d = new Date(isoDate + 'T12:00:00');
+
     if (type === 'weekly') return days.includes(d.getDay());
+
     if (type === 'monthly') return days.includes(d.getDate());
+
     return true;
+
   }
+
   function formatScheduleLabel(r) {
+
     const type = r.schedule_type || 'daily';
+
     const days = Array.isArray(r.schedule_days) ? r.schedule_days : [];
+
     const time = r.reminder_time ? ` · ${r.reminder_time.slice(0,5)}` : '';
+
     if (type === 'weekly') return `${days.map(x => DAY_NAMES[x]).join(', ') || 'Wybrane dni'}${time}`;
+
     if (type === 'monthly') return `${days[0] || 1}. dzień miesiąca${time}`;
+
     return `Codziennie${time}`;
+
   }
+
+
 
   async function loadRoutines() {
+
     const { data } = await sb.from('routines').select('*').eq('active', true).order('created_at');
+
     routinesCache = data || [];
+
   }
+
   async function carryoverAndSeedToday() {
+
     const today = todayISO();
+
     const { data: oldTodo } = await sb.from('tasks').select('*')
+
       .eq('status', 'todo')
+
       .in('bucket', ['priority', 'other'])
+
       .lt('scheduled_for', today);
+
     for (const t of (oldTodo || [])) {
+
       await sb.from('tasks').update({
+
         scheduled_for: today,
+
         stale_days: (t.stale_days || 0) + 1
+
       }).eq('id', t.id);
+
     }
+
     const { data: todayRoutines } = await sb.from('tasks').select('routine_id')
+
       .eq('scheduled_for', today).eq('bucket', 'routine');
+
     const existingIds = new Set((todayRoutines || []).map(x => x.routine_id));
+
     for (const r of routinesCache) {
+
       if (isRoutineDueOnDate(r, today) && !existingIds.has(r.id)) {
+
         await sb.from('tasks').insert({
+
           title: r.title, bucket: 'routine', routine_id: r.id, scheduled_for: today, status: 'todo'
+
         });
+
       }
+
       let streak = 0;
+
       if (r.last_completed_date) {
+
         const diff = Math.floor((new Date(today + 'T12:00:00') - new Date(r.last_completed_date + 'T12:00:00')) / 86400000);
+
         streak = Math.max(0, diff - 1);
+
       } else {
+
         const diff = Math.floor((new Date(today + 'T12:00:00') - new Date(r.created_at.slice(0,10) + 'T12:00:00')) / 86400000);
+
         streak = Math.max(0, diff);
+
       }
+
       if (streak !== r.missed_streak) {
+
         await sb.from('routines').update({ missed_streak: streak }).eq('id', r.id);
+
         r.missed_streak = streak;
+
       }
+
     }
+
   }
+
+
 
   function toggleEnergyMode() {
+
     energyMode = energyMode === 'base' ? 'floor' : 'base';
+
     document.getElementById('energy-btn').textContent = energyMode === 'base' ? 'Tryb: Baza' : 'Tryb: 5 min';
+
     renderTasks();
+
   }
+
   async function loadTasksForDate() {
+
     currentDate = document.getElementById('task-date').value || todayISO();
+
     const { data } = await sb.from('tasks').select('*').eq('scheduled_for', currentDate).order('created_at');
+
     tasksCache = data || [];
+
     document.getElementById('page-sub').textContent = currentDate;
+
     renderTasks();
+
   }
+
   function renderTasks() {
+
     const rAlerts = document.getElementById('routine-alerts');
+
     rAlerts.innerHTML = '';
+
     if (activeTaskBucket === 'routine') {
+
       routinesCache.forEach(r => {
+
         if (r.missed_streak >= 5) {
+
           rAlerts.innerHTML += `<div class="card" style="border-color: var(--danger);">
+
             <div class="row-between"><strong>Rewizja rutyny: ${escapeHtml(r.title)}</strong><span class="badge badge-danger">${r.missed_streak} dni przerwy</span></div>
+
             <p class="muted" style="margin:6px 0;">Nie była robiona od ${r.missed_streak} dni — może próg albo pora dnia jest zła?</p>
+
             <button class="btn btn-amber btn-sm" type="button" onclick="suggestRoutineChange('${r.id}')">Zaproponuj zmiany z AI</button>
+
           </div>`;
+
         } else if (r.missed_streak >= 2) {
+
           rAlerts.innerHTML += `<div class="card" style="border-color: var(--amber);">
+
             <div class="row-between"><span><strong>${escapeHtml(r.title)}</strong> — pominięta od ${r.missed_streak} dni</span><span class="badge badge-amber">Przypomnienie</span></div>
+
           </div>`;
+
         }
+
       });
+
     }
+
+
 
     const lists = { routine: [], priority: [], other: [], deferred: [] };
+
     tasksCache.forEach(t => {
+
       if (t.status === 'deferred_intentional') lists.deferred.push(t);
+
       else lists[t.bucket]?.push(t);
+
     });
+
+
 
     ['priority','other','routine'].forEach(b => {
+
       const pending = lists[b].filter(x => x.status !== 'done').length;
+
       document.getElementById(`count-${b}`).textContent = `${pending} do zrobienia`;
+
     });
+
+
 
     const activeItems = lists[activeTaskBucket] || [];
+
     const emptyMsgs = {
+
       priority: 'Brak priorytetów na ten dzień.',
+
       other: 'Brak pozostałych zadań.',
+
       routine: 'Brak zaplanowanych rutyn na ten dzień.'
+
     };
+
     document.getElementById('active-bucket-list').innerHTML = activeItems.length
+
       ? activeItems.map(taskCard).join('')
+
       : `<div class="card"><p class="muted" style="text-align:center;">${emptyMsgs[activeTaskBucket]}</p></div>`;
 
+
+
     document.getElementById('deferred-wrap').classList.toggle('hidden', lists.deferred.length === 0);
+
     document.getElementById('list-deferred').innerHTML = lists.deferred.map(taskCard).join('');
+
   }
+
   function taskCard(t) {
+
     const routine = t.routine_id ? routinesCache.find(r => r.id === t.routine_id) : null;
+
     const sub = routine ? (energyMode === 'base' ? routine.base_version : routine.floor_version) : '';
+
     const timeTag = routine?.reminder_time ? `<span class="badge">⏰ ${routine.reminder_time.slice(0,5)}</span>` : '';
+
     const isDone = t.status === 'done';
+
     const isDef = t.status === 'deferred_intentional';
+
     const staleBadge = (!isDone && !isDef && t.bucket !== 'routine' && t.stale_days >= 2)
+
       ? `<span class="badge badge-amber">Wisi ${t.stale_days} dni</span>` : '';
+
     const splitBtn = (!isDone && !isDef && t.bucket !== 'routine' && t.stale_days >= 2)
+
       ? `<button class="btn btn-amber btn-sm" type="button" onclick="splitTaskAI('${t.id}')">Rozbij z AI</button>` : '';
+
     const defBtn = (!isDone && !isDef)
+
       ? `<button class="btn btn-sm" type="button" onclick="deferTask('${t.id}')">Odłóż</button>`
+
       : (isDef ? `<button class="btn btn-sm" type="button" onclick="restoreTask('${t.id}')">Przywróć</button>` : '');
+
     return `<div class="task-item ${isDone ? 'done' : ''} ${isDef ? 'deferred' : ''}">
+
       <div class="row" style="align-items:flex-start;">
+
         <button class="check-btn ${isDone ? 'checked' : ''}" type="button" onclick="toggleTask('${t.id}', '${t.status}', '${t.routine_id || ''}')">${isDone ? '✓' : ''}</button>
+
         <div style="flex:1;">
+
           <div class="task-title">${escapeHtml(t.title)} ${timeTag} ${staleBadge}</div>
+
           ${sub ? `<div class="muted" style="font-size:0.8rem; margin-top:2px;">${energyMode === 'base' ? 'Baza' : '5 min'}: ${escapeHtml(sub)}</div>` : ''}
+
           ${isDef && t.deferred_reason ? `<div class="muted" style="font-size:0.8rem; margin-top:2px;">Powód: ${escapeHtml(t.deferred_reason)}</div>` : ''}
+
         </div>
+
       </div>
+
       <div class="row" style="justify-content:flex-end;">
+
         ${splitBtn} ${defBtn}
+
         <button class="btn btn-sm" type="button" onclick="deleteTask('${t.id}')">Usuń</button>
+
       </div>
+
     </div>`;
+
   }
+
   async function addTask() {
+
     const title = document.getElementById('new-task-title').value.trim();
+
     const bucket = document.getElementById('new-task-bucket').value;
+
     if (!title) return;
+
     await sb.from('tasks').insert({ title, bucket, scheduled_for: currentDate, status: 'todo' });
+
     document.getElementById('new-task-title').value = '';
+
     if (bucket !== activeTaskBucket) markBucketUnread(bucket);
+
     await loadTasksForDate();
+
   }
+
   async function toggleTask(id, status, routineId) {
+
     const next = status === 'done' ? 'todo' : 'done';
+
     await sb.from('tasks').update({
+
       status: next,
+
       completed_at: next === 'done' ? new Date().toISOString() : null
+
     }).eq('id', id);
+
     if (routineId && next === 'done') {
+
       await sb.from('routines').update({ last_completed_date: currentDate, missed_streak: 0 }).eq('id', routineId);
+
       await loadRoutines();
+
     }
+
     await loadTasksForDate();
+
   }
+
   async function deferTask(id) {
+
     const reason = prompt('Dlaczego świadomie odkładasz to zadanie? (opcjonalnie)') || '';
+
     await sb.from('tasks').update({ status: 'deferred_intentional', deferred_reason: reason }).eq('id', id);
+
     await loadTasksForDate();
+
   }
+
   async function restoreTask(id) {
+
     await sb.from('tasks').update({ status: 'todo', deferred_reason: null }).eq('id', id);
+
     await loadTasksForDate();
+
   }
+
   async function deleteTask(id) {
+
     await sb.from('tasks').delete().eq('id', id);
+
     await loadTasksForDate();
+
   }
+
   async function splitTaskAI(id) {
+
     const t = tasksCache.find(x => x.id === id);
+
     if (!t) return;
+
     try {
+
       toast('Rozbijam zadanie...');
+
       const raw = await callGemini(
+
         `Zadanie "${t.title}" wisi już ${t.stale_days} dni. Rozbij je na 3 bardzo proste mikro-kroki do zrobienia w 5-10 minut. Zwróć WYŁĄCZNIE JSON: {"steps":["...","...","..."]}`,
+
         null, 'image/jpeg', true
+
       );
+
       const { steps } = JSON.parse(raw);
+
       for (const s of (steps || [])) {
+
         await sb.from('tasks').insert({
+
           title: `${t.title} → ${s}`, bucket: t.bucket, scheduled_for: currentDate, status: 'todo', parent_task_id: t.id
+
         });
+
       }
+
       await sb.from('tasks').update({ status: 'deferred_intentional', deferred_reason: 'Rozbite na mikro-kroki' }).eq('id', id);
+
       markBucketUnread(t.bucket);
+
       await loadTasksForDate();
+
       toast('Dodano mikro-kroki.');
+
     } catch (e) { toast(e.message); }
+
   }
+
   async function suggestRoutineChange(routineId) {
+
     const r = routinesCache.find(x => x.id === routineId);
+
     if (!r) return;
+
     try {
+
       const txt = await callGemini(
+
         `Rutyna "${r.title}" (baza: "${r.base_version}", minimum: "${r.floor_version}") nie była wykonywana od ${r.missed_streak} dni. Zaproponuj 3 konkretne, spokojne opcje: jak ją zmniejszyć, zmienić porę albo zastąpić inną rutyną. Bez oceniania.`
+
       );
+
       alert(txt);
+
     } catch (e) { toast(e.message); }
+
   }
+
+
 
   function openChaosModal() { openModal('modal-chaos'); }
+
   async function processChaos() {
+
     const text = document.getElementById('chaos-input').value.trim();
+
     if (!text) return;
+
     try {
+
       toast('Porządkuję chaos...');
+
       const raw = await callGemini(
+
         `Użytkowniczka wyrzuciła chaos w głowie: "${text}".
+
 Rozłóż to na listy. Zwróć WYŁĄCZNIE JSON:
+
 {"priority":["max 2 najważniejsze"],"other":["reszta na dziś"],"deferred":["co świadomie odłożyć"]}`,
+
         null, 'image/jpeg', true
+
       );
+
       const parsed = JSON.parse(raw);
+
       const pList = parsed.priority || [];
+
       const oList = parsed.other || [];
+
       const dList = parsed.deferred || [];
+
       for (const x of pList) await sb.from('tasks').insert({ title: x, bucket: 'priority', scheduled_for: currentDate, status: 'todo' });
+
       for (const x of oList) await sb.from('tasks').insert({ title: x, bucket: 'other', scheduled_for: currentDate, status: 'todo' });
+
       for (const x of dList) await sb.from('tasks').insert({ title: x, bucket: 'other', scheduled_for: currentDate, status: 'deferred_intentional', deferred_reason: 'Z chaosu — odłożone świadomie' });
+
       if (pList.length) markBucketUnread('priority');
+
       if (oList.length) markBucketUnread('other');
+
       document.getElementById('chaos-input').value = '';
+
       closeAllModals();
+
       await loadTasksForDate();
+
       toast('Chaos uporządkowany — sprawdź sekcje z kropką.');
+
     } catch (e) { toast(e.message); }
+
   }
+
+
 
   function switchJournalSub(sub) {
+
     ['daily','weekly','history'].forEach(s => {
+
       document.getElementById(`journal-${s}`).classList.toggle('hidden', s !== sub);
+
       document.getElementById(`jtab-${s}`).classList.toggle('active', s === sub);
+
     });
+
     if (sub === 'weekly') loadWeeklyReviews();
+
     if (sub === 'history') loadJournalHistory();
+
   }
+
   function journalNext(step) {
+
     [1,2,3].forEach(s => document.getElementById(`jstep-${s}`).classList.toggle('hidden', s !== step));
+
     document.getElementById('journal-step-badge').textContent = `Krok ${step} / 3`;
+
   }
+
   async function submitJournal() {
+
     const q1 = document.getElementById('j-q1').value.trim();
+
     const q2 = document.getElementById('j-q2').value.trim();
+
     const q3 = document.getElementById('j-q3').value.trim();
+
     try {
+
       toast('Generuję podsumowanie...');
+
       const ai = await callGemini(
+
         `Jesteś wspierającym, konkretnym trenerem neuroplastyczności i nawyków. Na podstawie wieczornego wpisu:
+
 1. Co się udało: ${q1}
+
 2. Co się nie udało i przyczyny: ${q2}
+
 3. Stan dnia / energia / obowiązki: ${q3}
+
 Napisz krótkie podsumowanie (2-3 zdania) oraz 1 konkretną poradę co poprawić LUB co już wyraźnie idzie dobrze w zmianie. Bez lukru i pustych sloganów.`
+
       );
+
       await sb.from('journal_entries').upsert({
+
         entry_date: todayISO(), q_done: q1, q_missed_reasons: q2, q_day_state: q3, ai_summary: ai, updated_at: new Date().toISOString()
+
       }, { onConflict: 'entry_date' });
+
       document.getElementById('journal-ai-text').textContent = ai;
+
       document.getElementById('journal-ai-result').classList.remove('hidden');
+
       toast('Dziennik zapisany.');
+
     } catch (e) { toast(e.message); }
+
   }
+
   async function loadJournalHistory() {
+
     const { data } = await sb.from('journal_entries').select('*').order('entry_date', { ascending: false }).limit(20);
+
     document.getElementById('journal-history-list').innerHTML = (data || []).map(j => `
+
       <div class="card">
+
         <div class="row-between"><strong>${j.entry_date}</strong></div>
+
         <p class="muted" style="margin:6px 0;"><strong>Udało się:</strong> ${escapeHtml(j.q_done || '')}</p>
+
         ${j.ai_summary ? `<div class="ai-box">${escapeHtml(j.ai_summary)}</div>` : ''}
+
       </div>`).join('') || '<p class="muted">Brak wpisów.</p>';
+
   }
+
   async function generateWeeklyReview() {
+
     const end = todayISO();
+
     const start = addDays(end, -6);
+
     const { data: entries } = await sb.from('journal_entries').select('*').gte('entry_date', start).lte('entry_date', end);
+
     const rText = routinesCache.map(r => `${r.title} (przerwa: ${r.missed_streak} dni)`).join(', ');
+
     try {
+
       toast('Tworzę tydzień w pigułce...');
+
       const txt = await callGemini(
+
         `Przygotuj „Tydzień w pigułce” (${start} – ${end}).
+
 Rutyny: ${rText || 'brak'}
+
 Wpisy z dziennika: ${JSON.stringify(entries || [])}
+
 Wypunktuj krótko: 1) które rutyny siadają, 2) co najczęściej przerywa ciągłość, 3) jedna drobna korekta na kolejny tydzień.`
+
       );
+
       await sb.from('weekly_reviews').upsert({
+
         week_start: start, week_end: end, summary: txt
+
       }, { onConflict: 'week_start' });
+
       loadWeeklyReviews();
+
     } catch (e) { toast(e.message); }
+
   }
+
   async function loadWeeklyReviews() {
+
     const { data } = await sb.from('weekly_reviews').select('*').order('week_start', { ascending: false }).limit(10);
+
     document.getElementById('weekly-list').innerHTML = (data || []).map(w => `
+
       <div class="card"><strong>${w.week_start} – ${w.week_end}</strong><div class="ai-box" style="margin-top:8px;">${escapeHtml(w.summary)}</div></div>
+
     `).join('') || '<p class="muted">Brak podsumowań tygodniowych.</p>';
+
   }
+
+
 
   function fileToBase64(file) {
+
     return new Promise((resolve, reject) => {
+
       const reader = new FileReader();
+
       reader.onload = () => {
+
         const res = reader.result;
+
         resolve({ dataUrl: res, b64: res.split(',')[1], mime: file.type || 'image/jpeg' });
+
       };
+
       reader.onerror = reject;
+
       reader.readAsDataURL(file);
+
     });
+
   }
+
   async function handleDeclutterImage(e) {
+
     const file = e.target.files?.[0];
+
     if (!file) return;
+
     const { dataUrl, b64, mime } = await fileToBase64(file);
+
     declutterState.imageB64 = b64;
+
     declutterState.mime = mime;
+
     const img = document.getElementById('declutter-preview');
+
     img.src = dataUrl;
+
     img.classList.remove('hidden');
+
     document.getElementById('declutter-setup').classList.remove('hidden');
+
   }
+
   async function startDeclutterSession() {
+
     const goal = document.getElementById('declutter-goal').value.trim();
+
     const idea = document.getElementById('declutter-idea').value.trim();
+
     if (!goal) return toast('Wpisz, co chcesz osiągnąć.');
+
     declutterState.goal = goal;
+
     declutterState.idea = idea;
+
     declutterState.index = 0;
+
     declutterState.checkpoints = 0;
+
     try {
+
       toast('Analizuję zdjęcie...');
+
       const raw = await callGemini(
+
         `Pomagasz w porządkach w trybie „jeden mały krok na raz”.
+
 Cel: ${goal}. Pomysł użytkowniczki: ${idea || 'brak'}.
+
 Na podstawie zdjęcia ułóż 6 konkretnych, drobnych kroków w logicznej kolejności (od najprostszego / śmieci / rzeczy bez stałego miejsca). Zwróć WYŁĄCZNIE JSON: {"steps":["...","..."]}`,
+
         declutterState.imageB64, declutterState.mime, true
+
       );
+
       const parsed = JSON.parse(raw);
+
       declutterState.steps = parsed.steps || ['Zbierz oczywiste śmieci.'];
+
       declutterState.imageB64 = null;
+
       document.getElementById('declutter-setup').classList.add('hidden');
+
       document.getElementById('declutter-active').classList.remove('hidden');
+
       renderDeclutterStep();
+
     } catch (e) { toast(e.message); }
+
   }
+
   function renderDeclutterStep() {
+
     const stepNum = declutterState.index + 1;
+
     document.getElementById('declutter-step-badge').textContent = `Krok ${stepNum} / ${declutterState.steps.length}`;
+
     document.getElementById('declutter-step-text').textContent = declutterState.steps[declutterState.index] || 'Koniec listy!';
+
     const needCheckpoint = stepNum > 0 && stepNum % 3 === 0 && stepNum < declutterState.steps.length;
+
     document.getElementById('declutter-checkpoint-box').classList.toggle('hidden', !needCheckpoint);
+
   }
+
   async function handleCheckpointImage(e) {
+
     const file = e.target.files?.[0];
+
     if (!file) return;
+
     const { dataUrl, b64, mime } = await fileToBase64(file);
+
     document.getElementById('declutter-preview').src = dataUrl;
+
     try {
+
       toast('Weryfikuję postęp...');
+
       const raw = await callGemini(
+
         `Weryfikujesz postęp porządków. Cel: ${declutterState.goal}. Na podstawie nowego zdjęcia zaproponuj 3 kolejne, konkretne małe kroki. Zwróć WYŁĄCZNIE JSON: {"steps":["...","...","..."]}`,
+
         b64, mime, true
+
       );
+
       const parsed = JSON.parse(raw);
+
       declutterState.steps = parsed.steps || declutterState.steps;
+
       declutterState.index = 0;
+
       declutterState.checkpoints += 1;
+
       document.getElementById('declutter-checkpoint-box').classList.add('hidden');
+
       renderDeclutterStep();
+
       toast('Plan zaktualizowany.');
+
     } catch (e) { toast(e.message); }
+
   }
+
   function nextDeclutterStep() {
+
     if (declutterState.index + 1 >= declutterState.steps.length) finishDeclutterSession();
+
     else { declutterState.index += 1; renderDeclutterStep(); }
+
   }
+
   async function finishDeclutterSession() {
+
     try {
+
       const summary = await callGemini(
+
         `Napisz krótkie (2 zdania) konkretne podsumowanie zakończonych porządków. Cel: ${declutterState.goal}. Liczba kroków: ${declutterState.index + 1}.`
+
       );
+
       await sb.from('declutter_sessions').insert({
+
         goal: declutterState.goal, user_idea: declutterState.idea,
+
         steps_taken: declutterState.index + 1, checkpoints_count: declutterState.checkpoints,
+
         summary, finished_at: new Date().toISOString()
+
       });
+
       document.getElementById('declutter-active').classList.add('hidden');
+
       document.getElementById('declutter-preview').classList.add('hidden');
+
       document.getElementById('declutter-preview').src = '';
+
       toast('Sesja zakończona i zapisana.');
+
       loadDeclutterHistory();
+
     } catch (e) { toast(e.message); }
+
   }
+
   async function loadDeclutterHistory() {
+
     const { data } = await sb.from('declutter_sessions').select('*').order('started_at', { ascending: false }).limit(15);
+
     document.getElementById('declutter-history').innerHTML = (data || []).map(s => `
+
       <div class="card"><strong>${escapeHtml(s.goal)}</strong> <span class="badge">${s.started_at.slice(0,10)}</span>
+
       <p class="muted" style="margin-top:6px;">${escapeHtml(s.summary || '')}</p></div>
+
     `).join('') || '<p class="muted">Brak zakończonych sesji.</p>';
+
   }
+
+
 
   function toggleRoutineScheduleUI() {
+
     const type = document.getElementById('r-schedule-type').value;
+
     document.getElementById('r-weekly-picker').classList.toggle('hidden', type !== 'weekly');
+
     document.getElementById('r-monthly-picker').classList.toggle('hidden', type !== 'monthly');
+
   }
+
   function toggleDayChip(btn) { btn.classList.toggle('active'); }
 
+
+
   async function addRoutineManual() {
+
     const title = document.getElementById('r-title').value.trim();
+
     const base_version = document.getElementById('r-base').value.trim();
+
     const floor_version = document.getElementById('r-floor').value.trim();
+
     const schedule_type = document.getElementById('r-schedule-type').value;
+
     const reminder_time = document.getElementById('r-reminder-time').value || null;
+
     if (!title) return toast('Wpisz nazwę rutyny.');
 
+
+
     let schedule_days = [];
+
     if (schedule_type === 'weekly') {
+
       schedule_days = Array.from(document.querySelectorAll('.day-chip.active')).map(el => Number(el.dataset.day));
+
       if (!schedule_days.length) return toast('Wybierz przynajmniej jeden dzień tygodnia.');
+
     } else if (schedule_type === 'monthly') {
+
       const mDay = Math.min(31, Math.max(1, Number(document.getElementById('r-month-day').value) || 1));
+
       schedule_days = [mDay];
+
     }
 
+
+
     await sb.from('routines').insert({
+
       title, base_version, floor_version,
+
       schedule_type, schedule_days, reminder_time,
+
       active: true
+
     });
+
     document.getElementById('r-title').value = '';
+
     document.getElementById('r-base').value = '';
+
     document.getElementById('r-floor').value = '';
+
     document.getElementById('r-reminder-time').value = '';
+
     document.querySelectorAll('.day-chip.active').forEach(el => el.classList.remove('active'));
+
     await loadRoutines();
+
     await carryoverAndSeedToday();
+
     await loadTasksForDate();
+
     renderManageRoutines();
+
     toast('Rutyna zapisana.');
+
   }
+
   function renderManageRoutines() {
+
     document.getElementById('manage-routines-list').innerHTML = routinesCache.map(r => `
+
       <div class="card">
+
         <div class="row-between">
+
           <div>
+
             <strong>${escapeHtml(r.title)}</strong>
+
             <div style="margin-top:4px;"><span class="badge badge-accent">${escapeHtml(formatScheduleLabel(r))}</span></div>
+
           </div>
+
           <button class="btn btn-danger btn-sm" type="button" onclick="deactivateRoutine('${r.id}')">Wyłącz</button>
+
         </div>
+
         <p class="muted" style="margin-top:8px;">Baza: ${escapeHtml(r.base_version || '-')}</p>
+
         <p class="muted">Minimum (5 min): ${escapeHtml(r.floor_version || '-')}</p>
+
       </div>`).join('') || '<p class="muted">Brak aktywnych rutyn.</p>';
+
   }
+
   async function deactivateRoutine(id) {
+
     await sb.from('routines').update({ active: false }).eq('id', id);
+
     await loadRoutines();
+
     renderManageRoutines();
+
   }
+
+
 
   function escapeHtml(str) {
+
     return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
   }
 
+
+
   init();
+
 </script>
+
 </body>
+
 </html>
