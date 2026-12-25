@@ -722,6 +722,14 @@
 
     .deadline-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+    .chat-history { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; padding-right: 2px; }
+
+    .chat-msg { padding: 10px 13px; border-radius: 12px; font-size: 0.88rem; line-height: 1.45; white-space: pre-wrap; }
+
+    .chat-msg.user { background: var(--accent-soft); border: 1px solid var(--border-light); align-self: flex-end; max-width: 88%; color: var(--text); }
+
+    .chat-msg.ai { background: var(--input-bg); border: 1px solid var(--border); align-self: flex-start; max-width: 94%; color: var(--text-soft); }
+
   </style>
 
 </head>
@@ -990,9 +998,9 @@
 
           <div>
 
-            <strong>Rutyny dopasowane do kategorii (6 propozycji)</strong>
+            <strong>Rutyny dopasowane do kategorii (6 propozycji) i rozmowa z AI</strong>
 
-            <span>Wybierz kategorię (np. Pielęgnacja, Dom, Zdrowie), a poniżej pojawią się 6 gotowych propozycji do dodania jednym kliknięciem.</span>
+            <span>Wybierz kategorię (np. Pielęgnacja, Dom, Zdrowie), dodaj propozycję jednym kliknięciem albo w każdej chwili kliknij „Omów z AI”, żeby przedyskutować i zmodyfikować swoje rutyny.</span>
 
           </div>
 
@@ -1534,6 +1542,16 @@
 
 
 
+        <button class="btn btn-warm" style="width:100%; margin-bottom:14px;" type="button" onclick="openRoutineChatModal(null)">
+
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+
+          Omów i zmień swoje rutyny z AI
+
+        </button>
+
+
+
         <h3 style="margin-top:8px;">Kategorie</h3>
 
         <div id="routine-cat-pills" class="cat-pills"></div>
@@ -1635,6 +1653,50 @@
     <!-- MODAL BACKDROP -->
 
     <div id="modal-backdrop" class="modal-backdrop hidden" onclick="closeAllModals()"></div>
+
+
+
+    <!-- MODAL: OMÓW I ZMIEN RUTYNY Z AI -->
+
+    <div id="modal-routine-chat" class="card modal-sheet hidden">
+
+      <div class="row-between" style="margin-bottom:8px;">
+
+        <h2 id="rchat-title" style="margin:0;">Omów rutyny z AI</h2>
+
+        <button class="btn btn-sm" type="button" onclick="closeAllModals()">✕</button>
+
+      </div>
+
+      <p class="muted" id="rchat-sub" style="margin-bottom:10px;">Napisz, co Ci nie pasuje, co jest za trudne albo co chcesz zmienić. AI zaproponuje konkretną korektę i możesz ją zapisać jednym kliknięciem.</p>
+
+
+
+      <div id="rchat-history" class="chat-history" style="margin-bottom:10px;"></div>
+
+
+
+      <div id="rchat-proposal-card" class="card card-accent hidden col" style="margin-bottom:10px; padding:13px;">
+
+        <strong style="font-size:0.86rem; color:var(--accent-strong);">Propozycja zmiany do zapisania</strong>
+
+        <div id="rchat-proposal-text" class="muted" style="font-size:0.84rem;"></div>
+
+        <button class="btn btn-primary btn-sm" type="button" onclick="applyRoutineChatProposal()">Zastosuj tę zmianę w bazie</button>
+
+      </div>
+
+
+
+      <div class="col" style="gap:8px;">
+
+        <textarea id="rchat-input" style="min-height:64px;" placeholder="Np. ta rutyna jest za długa wieczorem, wolałabym coś prostszego albo inną porę..."></textarea>
+
+        <button class="btn btn-primary" type="button" id="rchat-send-btn" onclick="sendRoutineChatMessage()">Wyślij do AI</button>
+
+      </div>
+
+    </div>
 
 
 
@@ -1928,6 +1990,18 @@
 
 
 
+  let routineChatState = {
+
+    targetRoutineId: null,
+
+    messages: [],
+
+    proposal: null
+
+  };
+
+
+
   let interviewState = {
 
     questions: [],
@@ -2032,7 +2106,7 @@
 
   function closeAllModals() {
 
-    ['modal-backdrop','modal-chaos','modal-settings','modal-triage'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['modal-backdrop','modal-chaos','modal-settings','modal-triage','modal-routine-chat'].forEach(id => document.getElementById(id).classList.add('hidden'));
 
   }
 
@@ -2928,6 +3002,284 @@ Zwróć WYŁĄCZNIE poprawny JSON:
 
 
 
+  // --- OMÓW I ZMIEN RUTYNY Z AI ---
+
+  function openRoutineChatModal(routineId = null) {
+
+    routineChatState = {
+
+      targetRoutineId: routineId,
+
+      messages: [],
+
+      proposal: null
+
+    };
+
+    const r = routineId ? routinesCache.find(x => x.id === routineId) : null;
+
+    document.getElementById('rchat-title').textContent = r ? `Omów: ${r.title}` : 'Omów swoje rutyny z AI';
+
+    document.getElementById('rchat-sub').textContent = r
+
+      ? `Obecna baza: „${r.base_version || '-'}” · Min (5 min): „${r.floor_version || '-'}”. Powiedz, co chcesz zmienić.`
+
+      : 'Możesz omówić dowolną rutynę, zapytać jak je uprościć, połączyć albo zaproponować nowe.';
+
+    document.getElementById('rchat-input').value = '';
+
+    document.getElementById('rchat-proposal-card').classList.add('hidden');
+
+
+
+    const intro = r
+
+      ? `Cześć! Rozmawiamy o rutynie „${r.title}”. Co dokładnie sprawia w niej trudność albo co chciałabyś w niej zmienić?`
+
+      : `Cześć! Widzę Twoje aktywne rutyny (${routinesCache.length}). Napisz, która nie działa, co Cię przytłacza albo jak chcesz je zmodyfikować.`;
+
+    routineChatState.messages.push({ role: 'ai', text: intro });
+
+    renderRoutineChatHistory();
+
+    openModal('modal-routine-chat');
+
+  }
+
+
+
+  function renderRoutineChatHistory() {
+
+    const box = document.getElementById('rchat-history');
+
+    box.innerHTML = routineChatState.messages.map(m =>
+
+      `<div class="chat-msg ${m.role === 'user' ? 'user' : 'ai'}">${escapeHtml(m.text)}</div>`
+
+    ).join('');
+
+    box.scrollTop = box.scrollHeight;
+
+  }
+
+
+
+  async function sendRoutineChatMessage() {
+
+    const input = document.getElementById('rchat-input');
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    input.value = '';
+
+    routineChatState.messages.push({ role: 'user', text });
+
+    renderRoutineChatHistory();
+
+
+
+    const btn = document.getElementById('rchat-send-btn');
+
+    btn.disabled = true;
+
+    try {
+
+      const profile = localStorage.getItem('neuro_personality_profile') || '';
+
+      const target = routineChatState.targetRoutineId
+
+        ? routinesCache.find(x => x.id === routineChatState.targetRoutineId)
+
+        : null;
+
+      const routinesSummary = routinesCache.map(r =>
+
+        `- [ID: ${r.id}] ${r.title} | Baza: ${r.base_version || '-'} | Min: ${r.floor_version || '-'} | Harmonogram: ${formatScheduleLabel(r)} | Przerwa: ${r.missed_streak} dni`
+
+      ).join('\n');
+
+      const conv = routineChatState.messages.map(m => `${m.role === 'user' ? 'Użytkownik' : 'AI'}: ${m.text}`).join('\n');
+
+
+
+      const prompt = `Jesteś spokojnym, konkretnym asystentem od rutyn w aplikacji NeuroApp.
+
+Profil użytkowniczki: ${profile || 'brak'}
+
+Aktywne rutyny:
+
+${routinesSummary || '(brak)'}
+
+${target ? `\nAktualnie omawiana rutyna: [ID: ${target.id}] ${target.title}` : ''}
+
+
+
+Historia rozmowy:
+
+${conv}
+
+
+
+Odpowiedz po polsku, ciepło i konkretnie. Jeśli proponujesz konkretną zmianę (modyfikację istniejącej rutyny, wyłączenie albo dodanie nowej), wypełnij pole "proposal". Jeśli na razie tylko dopytujesz/dyskutujesz, ustaw "proposal": null.
+
+Zwróć WYŁĄCZNIE poprawny JSON:
+
+{
+
+  "reply": "Twoja odpowiedź w rozmowie...",
+
+  "proposal": null
+
+}
+
+albo gdy proponujesz zmianę:
+
+{
+
+  "reply": "Twoja odpowiedź w rozmowie...",
+
+  "proposal": {
+
+    "action": "update" | "add" | "deactivate",
+
+    "routine_id": "ID istniejącej rutyny (lub null przy add)",
+
+    "title": "Nowa nazwa",
+
+    "base_version": "Wersja bazowa",
+
+    "floor_version": "Wersja minimalna 5 min"
+
+  }
+
+}`;
+
+      const raw = await callGemini(prompt, null, 'image/jpeg', true);
+
+      const parsed = JSON.parse(raw);
+
+      routineChatState.messages.push({ role: 'ai', text: parsed.reply || 'Daj znać, co dalej.' });
+
+      renderRoutineChatHistory();
+
+
+
+      if (parsed.proposal && parsed.proposal.action) {
+
+        routineChatState.proposal = parsed.proposal;
+
+        const p = parsed.proposal;
+
+        const label = p.action === 'deactivate'
+
+          ? `Wyłączenie rutyny: ${p.title || ''}`
+
+          : p.action === 'add'
+
+            ? `Dodanie nowej rutyny: ${p.title}\nBaza: ${p.base_version}\nMin: ${p.floor_version}`
+
+            : `Zmiana rutyny: ${p.title}\nBaza: ${p.base_version}\nMin: ${p.floor_version}`;
+
+        document.getElementById('rchat-proposal-text').textContent = label;
+
+        document.getElementById('rchat-proposal-card').classList.remove('hidden');
+
+      } else {
+
+        routineChatState.proposal = null;
+
+        document.getElementById('rchat-proposal-card').classList.add('hidden');
+
+      }
+
+    } catch (e) {
+
+      toast(e.message);
+
+    } finally {
+
+      btn.disabled = false;
+
+    }
+
+  }
+
+
+
+  async function applyRoutineChatProposal() {
+
+    const p = routineChatState.proposal;
+
+    if (!p) return;
+
+    try {
+
+      if (p.action === 'update' && p.routine_id) {
+
+        await sb.from('routines').update({
+
+          title: p.title,
+
+          base_version: p.base_version,
+
+          floor_version: p.floor_version
+
+        }).eq('id', p.routine_id);
+
+        toast('Rutyna zaktualizowana.');
+
+      } else if (p.action === 'deactivate' && p.routine_id) {
+
+        await sb.from('routines').update({ active: false }).eq('id', p.routine_id);
+
+        toast('Rutyna wyłączona.');
+
+      } else if (p.action === 'add') {
+
+        await sb.from('routines').insert({
+
+          title: p.title,
+
+          base_version: p.base_version,
+
+          floor_version: p.floor_version,
+
+          schedule_type: 'daily',
+
+          schedule_days: [],
+
+          active: true
+
+        });
+
+        toast('Nowa rutyna dodana.');
+
+      }
+
+      routineChatState.proposal = null;
+
+      document.getElementById('rchat-proposal-card').classList.add('hidden');
+
+      await loadRoutines();
+
+      await carryoverAndSeedToday();
+
+      await loadTasksForDate();
+
+      renderManageRoutines();
+
+    } catch (e) {
+
+      toast(e.message);
+
+    }
+
+  }
+
+
+
   function renderRoutineCategoryUI() {
 
     const cats = Object.keys(ROUTINE_CATALOG);
@@ -3284,7 +3636,7 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
         if (r.missed_streak >= 5) {
 
-          rAlerts.innerHTML += `<div class="card" style="border-color: var(--danger);"><div class="row-between"><strong>Rewizja: ${escapeHtml(r.title)}</strong><span class="badge badge-danger">${r.missed_streak} dni przerwy</span></div><p class="muted" style="margin:6px 0;">Może próg albo pora dnia jest zła?</p><button class="btn btn-warm btn-sm" type="button" onclick="suggestRoutineChange('${r.id}')">Propozycje AI</button></div>`;
+          rAlerts.innerHTML += `<div class="card" style="border-color: var(--danger);"><div class="row-between"><strong>Rewizja: ${escapeHtml(r.title)}</strong><span class="badge badge-danger">${r.missed_streak} dni przerwy</span></div><p class="muted" style="margin:6px 0;">Może próg albo pora dnia jest zła?</p><button class="btn btn-warm btn-sm" type="button" onclick="openRoutineChatModal('${r.id}')">Omów z AI</button></div>`;
 
         } else if (r.missed_streak >= 2) {
 
@@ -3511,14 +3863,6 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
       markBucketUnread(t.bucket); await loadTasksForDate();
 
     } catch (e) { toast(e.message); }
-
-  }
-
-  async function suggestRoutineChange(routineId) {
-
-    const r = routinesCache.find(x => x.id === routineId); if (!r) return;
-
-    try { alert(await callGemini(`Rutyna "${r.title}" nie była robiona od ${r.missed_streak} dni. Zaproponuj 3 spokojne opcje modyfikacji.`)); } catch (e) { toast(e.message); }
 
   }
 
@@ -3814,7 +4158,13 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
           </div>
 
-          <button class="btn btn-danger btn-sm" type="button" onclick="deactivateRoutine('${r.id}')">Wyłącz</button>
+          <div class="row" style="gap:6px;">
+
+            <button class="btn btn-warm btn-sm" type="button" onclick="openRoutineChatModal('${r.id}')">Omów z AI</button>
+
+            <button class="btn btn-danger btn-sm" type="button" onclick="deactivateRoutine('${r.id}')">Wyłącz</button>
+
+          </div>
 
         </div>
 
