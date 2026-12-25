@@ -10,98 +10,235 @@
   <style>
     :root {
       --bg: #0f1115;
-      --surface: #181c24;
-      --surface-2: #212733;
-      --text: #eef1f5;
-      --muted: #9aa3b2;
+      --bg-grad: radial-gradient(circle at 12% 0%, rgba(143,185,150,0.12), transparent 42%),
+                 radial-gradient(circle at 92% 18%, rgba(224,164,88,0.09), transparent 38%),
+                 #0f1115;
+      --surface: rgba(24, 28, 36, 0.88);
+      --surface-solid: #181c24;
+      --surface-2: rgba(33, 39, 51, 0.92);
+      --text: #f1f4f8;
+      --muted: #98a2b3;
       --accent: #8fb996;
+      --accent-soft: rgba(143,185,150,0.16);
       --amber: #e0a458;
+      --amber-soft: rgba(224,164,88,0.16);
       --danger: #e07a7a;
-      --border: #2a3140;
-      --radius: 14px;
+      --danger-soft: rgba(224,122,122,0.16);
+      --border: rgba(255,255,255,0.08);
+      --border-strong: rgba(255,255,255,0.14);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.32);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; line-height: 1.45; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      line-height: 1.45;
+    }
     button, input, textarea, select { font: inherit; color: inherit; }
     .hidden { display: none !important; }
     .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
-    h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
-    h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 10px; }
-    h3 { font-size: 0.92rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 16px 0 8px; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+    h2 { font-size: 1.08rem; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
+    h3 { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 18px 0 8px; }
+    .muted { color: var(--muted); font-size: 0.87rem; }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
     .row { display: flex; gap: 8px; align-items: center; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .col { display: flex; flex-direction: column; gap: 8px; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+
     .btn {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 13px; cursor: pointer; font-weight: 500; transition: 0.15s;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: #0e1410; border-color: var(--accent); font-weight: 600; }
-    .btn-amber { background: rgba(224,164,88,0.16); color: var(--amber); border-color: rgba(224,164,88,0.38); }
-    .btn-danger { background: rgba(224,122,122,0.14); color: var(--danger); border-color: rgba(224,122,122,0.35); }
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
-    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], textarea, select {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; outline: none;
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #9ac4a1, #7aa682);
+      color: #0d140f;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(143,185,150,0.22);
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 76px; }
+    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(224,164,88,0.38); font-weight: 600; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(224,122,122,0.35); }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 10px; }
+    .btn-icon { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; }
+
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], input[type="number"], textarea, select {
+      width: 100%;
+      background: rgba(10,12,16,0.55);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(143,185,150,0.16);
+    }
+    textarea { resize: vertical; min-height: 78px; }
+
     .badge {
-      display: inline-block; font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
-      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.72rem; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid var(--border);
     }
-    .badge-amber { background: rgba(224,164,88,0.16); color: var(--amber); border-color: rgba(224,164,88,0.35); }
-    .badge-danger { background: rgba(224,122,122,0.16); color: var(--danger); border-color: rgba(224,122,122,0.35); }
-    .badge-accent { background: rgba(143,185,150,0.16); color: var(--accent); border-color: rgba(143,185,150,0.35); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(224,164,88,0.35); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(224,122,122,0.35); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(143,185,150,0.35); }
+
+    /* Kafelki podsekcji w Checklistach */
+    .bucket-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .bucket-tile {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    }
+    .bucket-tile .tile-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      display: grid; place-items: center; font-size: 1.2rem;
+    }
+    .bucket-tile .tile-label { font-size: 0.82rem; font-weight: 600; }
+    .bucket-tile .tile-count { font-size: 0.72rem; color: var(--muted); }
+    .bucket-tile.active {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(143,185,150,0.16), rgba(24,28,36,0.92));
+      box-shadow: 0 8px 24px rgba(143,185,150,0.16);
+    }
+    .bucket-tile.active .tile-icon { background: var(--accent-soft); color: var(--accent); }
+
+    /* Czerwona kropka powiadomienia */
+    .notif-dot {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef5350;
+      box-shadow: 0 0 0 3px rgba(239,83,80,0.22);
+    }
+
     .task-item {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
     .task-item.done { opacity: 0.55; }
     .task-item.done .task-title { text-decoration: line-through; }
-    .task-item.deferred { opacity: 0.7; border-style: dashed; }
+    .task-item.deferred { opacity: 0.72; border-style: dashed; }
     .check-btn {
-      width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--border);
-      background: transparent; cursor: pointer; flex-shrink: 0; display: grid; place-items: center;
-      color: #0e1410; font-weight: 800; font-size: 0.85rem;
+      width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border-strong);
+      background: rgba(255,255,255,0.02); cursor: pointer; flex-shrink: 0; display: grid; place-items: center;
+      color: #0e1410; font-weight: 800; font-size: 0.88rem; transition: 0.14s;
     }
     .check-btn.checked { background: var(--accent); border-color: var(--accent); }
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,17,21,0.96);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 50;
-      backdrop-filter: blur(8px);
+
+    /* Dni tygodnia (harmonogram rutyn) */
+    .days-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .day-chip {
+      padding: 8px 0; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: rgba(10,12,16,0.45); color: var(--muted); font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; text-align: center;
     }
-    nav.bottom-nav button {
-      background: transparent; border: none; color: var(--muted); font-size: 0.76rem;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; cursor: pointer;
+    .day-chip.active { background: var(--accent); color: #0e1410; border-color: var(--accent); }
+
+    /* Przyciski aparatu / galerii w Porządkach */
+    .camera-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .camera-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      padding: 16px 10px; border-radius: 14px; border: 1px dashed var(--border-strong);
+      background: rgba(255,255,255,0.03); cursor: pointer; font-weight: 600; font-size: 0.86rem;
     }
-    nav.bottom-nav button.active { color: var(--accent); font-weight: 600; }
-    .nav-icon { font-size: 1.15rem; }
+    .camera-btn:active { transform: scale(0.98); }
+
     .topbar {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 16px 6px; max-width: 680px; margin: 0 auto;
+      padding: 16px 16px 8px; max-width: 680px; margin: 0 auto;
     }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(15,17,21,0.88);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    nav.bottom-nav button {
+      position: relative;
+      background: transparent; border: none; color: var(--muted); font-size: 0.74rem;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px;
+      cursor: pointer; border-radius: 12px; transition: 0.15s;
+    }
+    nav.bottom-nav button.active { color: var(--accent); font-weight: 700; background: rgba(143,185,150,0.09); }
+    .nav-icon { font-size: 1.2rem; }
+    nav.bottom-nav .notif-dot { top: 4px; right: 24%; width: 8px; height: 8px; }
+
     .toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      background: var(--surface-2); border: 1px solid var(--accent); color: var(--text);
-      padding: 10px 16px; border-radius: 10px; z-index: 100; font-size: 0.88rem;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45); max-width: 92vw;
+      background: var(--surface-solid); border: 1px solid var(--accent); color: var(--text);
+      padding: 10px 16px; border-radius: 12px; z-index: 120; font-size: 0.88rem;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5); max-width: 92vw;
     }
-    .preview-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+    .preview-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; }
     .ai-box {
       background: rgba(143,185,150,0.08); border: 1px solid rgba(143,185,150,0.28);
-      border-radius: 12px; padding: 12px; font-size: 0.92rem; white-space: pre-wrap;
+      border-radius: 14px; padding: 13px; font-size: 0.92rem; white-space: pre-wrap;
     }
     .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .pill-tabs button {
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-size: 0.82rem; cursor: pointer;
+      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer;
     }
-    .pill-tabs button.active { background: var(--accent); color: #0e1410; border-color: var(--accent); font-weight: 600; }
+    .pill-tabs button.active { background: var(--accent); color: #0e1410; border-color: var(--accent); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.58); z-index: 79; backdrop-filter: blur(4px);
+    }
   </style>
 </head>
 <body>
@@ -109,14 +246,52 @@
   <div id="toast" class="toast hidden"></div>
 
   <!-- LOGIN -->
-  <div id="login-view" class="wrap" style="padding-top: 64px;">
-    <div class="card col" style="gap: 12px;">
-      <h1>NeuroApp</h1>
-      <p class="muted">Zaloguj się swoim kontem Supabase, aby wczytać dane.</p>
+  <div id="login-view" class="wrap" style="padding-top: 72px;">
+    <div class="card col" style="gap: 14px; padding: 24px;">
+      <div>
+        <span class="badge badge-accent" style="margin-bottom:8px;">Prywatna przestrzeń</span>
+        <h1 style="font-size:1.7rem;">NeuroApp</h1>
+        <p class="muted" style="margin-top:4px;">Spokojny system nawyków, porządków i decyzji.</p>
+      </div>
       <input id="login-email" type="email" placeholder="Twój e-mail" autocomplete="email" />
       <input id="login-pass" type="password" placeholder="Hasło" autocomplete="current-password" />
       <button id="login-btn" class="btn btn-primary" type="button">Zaloguj się</button>
       <p id="login-err" class="muted" style="color: var(--danger);"></p>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN ONBOARDING (pojawia się przed aplikacją, jeśli brak konfiguracji) -->
+  <div id="onboarding-screen" class="wrap hidden" style="padding-top: 28px;">
+    <div class="card col" style="gap: 14px; padding: 22px;">
+      <div class="row-between">
+        <div>
+          <span class="badge badge-accent">Pierwsza konfiguracja</span>
+          <h1 style="margin-top:6px;">Skalibrujmy NeuroApp</h1>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="openSettings()">⚙️ AI</button>
+      </div>
+      <p class="muted">Zanim wejdziesz do aplikacji, odpowiedz na 4 krótkie pytania. AI ułoży max 3 małe rutyny startowe (wersja bazowa + 5 min).</p>
+
+      <div class="col">
+        <label class="muted">1. Co chcesz osiągnąć / zmienić w najbliższych 30 dniach?</label>
+        <textarea id="ob-goal" placeholder="Np. odzyskać spokój rano, regularnie domykać małe rzeczy..."></textarea>
+
+        <label class="muted">2. Kiedy masz najwięcej energii?</label>
+        <input id="ob-peak" type="text" placeholder="Np. rano 8–12" />
+
+        <label class="muted">3. Kiedy spadasz z baterią?</label>
+        <input id="ob-low" type="text" placeholder="Np. późne popołudnie 16–19" />
+
+        <label class="muted">4. Co najczęściej przerywa Twoje rutyny?</label>
+        <input id="ob-drop" type="text" placeholder="Np. nuda, za duży próg, brak czasu" />
+
+        <button class="btn btn-primary" type="button" onclick="runOnboardingAI()">Zaproponuj rutyny startowe</button>
+        <div id="ob-result" class="hidden col" style="margin-top:6px;">
+          <div id="ob-preview" class="ai-box"></div>
+          <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz i uruchom aplikację</button>
+        </div>
+        <button class="btn btn-sm" type="button" style="align-self:center; margin-top:4px;" onclick="skipOnboardingForNow()">Pomiń na razie (przejdź do aplikacji)</button>
+      </div>
     </div>
   </div>
 
@@ -128,34 +303,21 @@
         <p id="page-sub" class="muted"></p>
       </div>
       <div class="row">
-        <button class="btn btn-sm" type="button" onclick="openSettings()">⚙️</button>
+        <button class="btn btn-amber btn-sm" type="button" onclick="openChaosModal()">✨ Chaos</button>
+        <button class="btn btn-icon" type="button" onclick="openSettings()" title="Ustawienia">⚙️</button>
       </div>
     </header>
 
     <main class="wrap">
-      <!-- ONBOARDING BANNER -->
-      <div id="onboarding-banner" class="card hidden" style="border-color: var(--accent);">
-        <div class="row-between">
-          <div>
-            <strong>Pierwsza konfiguracja AI</strong>
-            <p class="muted">4 krótkie pytania → zaproponuję max 3 rutyny startowe (baza + wersja 5 min).</p>
-          </div>
-          <button class="btn btn-primary btn-sm" type="button" onclick="openOnboarding()">Start</button>
-        </div>
-      </div>
-
       <!-- TAB 1: ZADANIA -->
       <section id="tab-tasks">
         <div class="card">
-          <div class="row-between" style="margin-bottom: 10px;">
+          <div class="row-between" style="margin-bottom: 12px;">
             <input id="task-date" type="date" style="max-width: 170px;" onchange="loadTasksForDate()" />
-            <div class="row">
-              <button class="btn btn-sm" type="button" id="energy-btn" onclick="toggleEnergyMode()">Tryb: Baza</button>
-              <button class="btn btn-amber btn-sm" type="button" onclick="openChaosModal()">Chaos</button>
-            </div>
+            <button class="btn btn-sm" type="button" id="energy-btn" onclick="toggleEnergyMode()">Tryb: Baza</button>
           </div>
           <div class="col">
-            <input id="new-task-title" type="text" placeholder="Dodaj zadanie na ten dzień..." />
+            <input id="new-task-title" type="text" placeholder="Dodaj nowe zadanie..." />
             <div class="row">
               <select id="new-task-bucket" style="max-width: 150px;">
                 <option value="priority">Priorytet</option>
@@ -166,16 +328,30 @@
           </div>
         </div>
 
+        <!-- KAFELKI PODSEKCJI Z KROPKAMI -->
+        <div class="bucket-grid">
+          <button id="btile-priority" class="bucket-tile active" type="button" onclick="switchTaskBucket('priority')">
+            <span id="dot-priority" class="notif-dot hidden"></span>
+            <span class="tile-icon">🎯</span>
+            <span class="tile-label">Priorytety</span>
+            <span id="count-priority" class="tile-count">0</span>
+          </button>
+          <button id="btile-other" class="bucket-tile" type="button" onclick="switchTaskBucket('other')">
+            <span id="dot-other" class="notif-dot hidden"></span>
+            <span class="tile-icon">📋</span>
+            <span class="tile-label">Inne</span>
+            <span id="count-other" class="tile-count">0</span>
+          </button>
+          <button id="btile-routine" class="bucket-tile" type="button" onclick="switchTaskBucket('routine')">
+            <span id="dot-routine" class="notif-dot hidden"></span>
+            <span class="tile-icon">🔄</span>
+            <span class="tile-label">Rutyny</span>
+            <span id="count-routine" class="tile-count">0</span>
+          </button>
+        </div>
+
         <div id="routine-alerts"></div>
-
-        <h3>Rutyny</h3>
-        <div id="list-routines"></div>
-
-        <h3>Priorytety</h3>
-        <div id="list-priority"></div>
-
-        <h3>Inne</h3>
-        <div id="list-other"></div>
+        <div id="active-bucket-list"></div>
 
         <div id="deferred-wrap" class="hidden">
           <h3>Odłożone świadomie</h3>
@@ -244,7 +420,21 @@
         <div class="card col">
           <h2>Porządki krok po kroku</h2>
           <p class="muted">Zdjęcia <strong>nie są zapisywane</strong> w bazie — idą tylko na bieżąco do analizy AI. Na końcu zostaje samo podsumowanie.</p>
-          <input id="declutter-file" type="file" accept="image/*" capture="environment" onchange="handleDeclutterImage(event)" />
+
+          <input id="declutter-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDeclutterImage(event)" />
+          <input id="declutter-gallery" type="file" accept="image/*" class="hidden" onchange="handleDeclutterImage(event)" />
+
+          <div class="camera-actions">
+            <button class="camera-btn" type="button" onclick="document.getElementById('declutter-camera').click()">
+              <span style="font-size:1.5rem;">📷</span>
+              <span>Zrób zdjęcie</span>
+            </button>
+            <button class="camera-btn" type="button" onclick="document.getElementById('declutter-gallery').click()">
+              <span style="font-size:1.5rem;">🖼️</span>
+              <span>Wybierz z pliku</span>
+            </button>
+          </div>
+
           <img id="declutter-preview" class="preview-img hidden" alt="Podgląd" />
         </div>
 
@@ -262,8 +452,13 @@
           </div>
           <div id="declutter-step-text" class="ai-box"></div>
           <div id="declutter-checkpoint-box" class="hidden col">
-            <p class="muted">Czas na weryfikację postępu — wrzuć aktualne zdjęcie, żeby dostosować kolejne kroki.</p>
-            <input id="declutter-checkpoint-file" type="file" accept="image/*" capture="environment" onchange="handleCheckpointImage(event)" />
+            <p class="muted">Czas na weryfikację postępu — zrób lub wybierz aktualne zdjęcie:</p>
+            <input id="declutter-cp-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleCheckpointImage(event)" />
+            <input id="declutter-cp-gallery" type="file" accept="image/*" class="hidden" onchange="handleCheckpointImage(event)" />
+            <div class="camera-actions">
+              <button class="camera-btn" type="button" onclick="document.getElementById('declutter-cp-camera').click()">📷 Zrób zdjęcie</button>
+              <button class="camera-btn" type="button" onclick="document.getElementById('declutter-cp-gallery').click()">🖼️ Z pliku</button>
+            </div>
           </div>
           <div class="row">
             <button class="btn btn-primary" type="button" style="flex:1;" onclick="nextDeclutterStep()">Wykonane → następny krok</button>
@@ -275,60 +470,70 @@
         <div id="declutter-history"></div>
       </section>
 
-      <!-- TAB 4: AI / CHAOS / RUTYNY -->
+      <!-- TAB 4: RUTYNY I HARMONOGRAM -->
       <section id="tab-ai" class="hidden">
         <div class="card col">
-          <h2>Zarządzaj rutynami</h2>
+          <h2>Dodaj stałą rutynę</h2>
           <input id="r-title" type="text" placeholder="Nazwa rutyny" />
           <input id="r-base" type="text" placeholder="Wersja bazowa (normalny dzień)" />
           <input id="r-floor" type="text" placeholder="Wersja minimalna 5 min (gorszy dzień)" />
-          <button class="btn btn-primary" type="button" onclick="addRoutineManual()">Dodaj rutynę</button>
+
+          <div class="row">
+            <select id="r-schedule-type" onchange="toggleRoutineScheduleUI()">
+              <option value="daily">Codziennie</option>
+              <option value="weekly">Wybrane dni tygodnia</option>
+              <option value="monthly">Raz w miesiącu</option>
+            </select>
+            <input id="r-reminder-time" type="time" style="max-width: 130px;" title="Godzina przypomnienia" />
+          </div>
+
+          <div id="r-weekly-picker" class="hidden col">
+            <span class="muted" style="font-size:0.8rem;">Wybierz dni tygodnia:</span>
+            <div class="days-picker">
+              <button type="button" class="day-chip" data-day="1" onclick="toggleDayChip(this)">Pn</button>
+              <button type="button" class="day-chip" data-day="2" onclick="toggleDayChip(this)">Wt</button>
+              <button type="button" class="day-chip" data-day="3" onclick="toggleDayChip(this)">Śr</button>
+              <button type="button" class="day-chip" data-day="4" onclick="toggleDayChip(this)">Cz</button>
+              <button type="button" class="day-chip" data-day="5" onclick="toggleDayChip(this)">Pt</button>
+              <button type="button" class="day-chip" data-day="6" onclick="toggleDayChip(this)">Sb</button>
+              <button type="button" class="day-chip" data-day="0" onclick="toggleDayChip(this)">Nd</button>
+            </div>
+          </div>
+
+          <div id="r-monthly-picker" class="hidden row">
+            <label class="muted" style="white-space:nowrap;">Dzień miesiąca:</label>
+            <input id="r-month-day" type="number" min="1" max="31" value="1" style="max-width:90px;" />
+          </div>
+
+          <button class="btn btn-primary" type="button" onclick="addRoutineManual()">Zapisz rutynę</button>
         </div>
+
+        <h3>Aktywne rutyny</h3>
         <div id="manage-routines-list"></div>
       </section>
     </main>
 
+    <!-- MODAL BACKDROP -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" onclick="closeAllModals()"></div>
+
     <!-- MODAL: CHAOS -->
-    <div id="modal-chaos" class="card hidden" style="position:fixed; inset:16px; top:auto; bottom:88px; max-width:648px; margin:0 auto; z-index:80; box-shadow:0 16px 48px rgba(0,0,0,0.6);">
+    <div id="modal-chaos" class="card hidden" style="position:fixed; left:16px; right:16px; bottom:94px; max-width:648px; margin:0 auto; z-index:90;">
       <div class="row-between" style="margin-bottom:8px;">
         <h2>Mam chaos w głowie</h2>
-        <button class="btn btn-sm" type="button" onclick="closeModal('modal-chaos')">✕</button>
+        <button class="btn btn-sm" type="button" onclick="closeAllModals()">✕</button>
       </div>
-      <p class="muted" style="margin-bottom:8px;">Wyrzuć wszystko, co Ci siedzi w głowie. AI rozbije to na priorytety, inne i odłożone świadomie.</p>
+      <p class="muted" style="margin-bottom:8px;">Wyrzuć wszystko, co Ci siedzi w głowie. AI rozbije to na Priorytety, Inne i Odłożone świadomie (a przy odpowiednich kafelkach pojawi się czerwona kropka).</p>
       <textarea id="chaos-input" placeholder="Np. pranie, faktury, odpisać Grażynie, posprzątać biurko..."></textarea>
       <div class="row" style="margin-top:8px;">
         <button class="btn btn-primary" type="button" style="flex:1;" onclick="processChaos()">Uporządkuj z AI</button>
       </div>
     </div>
 
-    <!-- MODAL: ONBOARDING -->
-    <div id="modal-onboarding" class="card hidden" style="position:fixed; inset:16px; max-height:86vh; overflow-y:auto; max-width:648px; margin:0 auto; z-index:90; box-shadow:0 16px 48px rgba(0,0,0,0.7);">
-      <div class="row-between" style="margin-bottom:8px;">
-        <h2>Pierwsza konfiguracja AI</h2>
-        <button class="btn btn-sm" type="button" onclick="closeModal('modal-onboarding')">✕</button>
-      </div>
-      <div class="col">
-        <label class="muted">1. Co chcesz osiągnąć / zmienić w najbliższych 30 dniach?</label>
-        <textarea id="ob-goal"></textarea>
-        <label class="muted">2. Kiedy masz najwięcej energii?</label>
-        <input id="ob-peak" type="text" placeholder="Np. rano 8–12" />
-        <label class="muted">3. Kiedy spadasz z baterią?</label>
-        <input id="ob-low" type="text" placeholder="Np. późne popołudnie 16–19" />
-        <label class="muted">4. Co najczęściej przerywa Twoje rutyny?</label>
-        <input id="ob-drop" type="text" placeholder="Np. nuda, za duży próg, brak czasu" />
-        <button class="btn btn-primary" type="button" onclick="runOnboardingAI()">Zaproponuj max 3 rutyny</button>
-        <div id="ob-result" class="hidden col" style="margin-top:8px;">
-          <div id="ob-preview" class="ai-box"></div>
-          <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz te rutyny i zakończ</button>
-        </div>
-      </div>
-    </div>
-
     <!-- MODAL: SETTINGS -->
-    <div id="modal-settings" class="card hidden" style="position:fixed; inset:16px; top:auto; bottom:88px; max-width:648px; margin:0 auto; z-index:90; box-shadow:0 16px 48px rgba(0,0,0,0.7);">
+    <div id="modal-settings" class="card hidden" style="position:fixed; left:16px; right:16px; bottom:94px; max-width:648px; margin:0 auto; z-index:90;">
       <div class="row-between" style="margin-bottom:8px;">
         <h2>Ustawienia</h2>
-        <button class="btn btn-sm" type="button" onclick="closeModal('modal-settings')">✕</button>
+        <button class="btn btn-sm" type="button" onclick="closeAllModals()">✕</button>
       </div>
       <div class="col">
         <label class="muted">Klucz Gemini API (zapisywany wyłącznie lokalnie na tym urządzeniu)</label>
@@ -338,13 +543,16 @@
         <label class="muted">Godzina przypomnienia na dziennik wieczorny</label>
         <input id="set-journal-time" type="time" value="21:30" />
         <button class="btn btn-primary" type="button" onclick="saveSettings()">Zapisz ustawienia</button>
-        <button class="btn" type="button" onclick="openOnboarding()">Uruchom ponownie onboarding AI</button>
+        <button class="btn" type="button" onclick="openOnboardingScreen()">Otwórz konfigurację początkową (onboarding)</button>
         <button class="btn btn-danger" type="button" onclick="handleLogout()">Wyloguj się</button>
       </div>
     </div>
 
     <nav class="bottom-nav">
-      <button id="nav-tasks" class="active" type="button" onclick="switchTab('tasks')"><span class="nav-icon">✓</span>Zadania</button>
+      <button id="nav-tasks" class="active" type="button" onclick="switchTab('tasks')">
+        <span id="nav-dot-tasks" class="notif-dot hidden"></span>
+        <span class="nav-icon">✓</span>Zadania
+      </button>
       <button id="nav-journal" type="button" onclick="switchTab('journal')"><span class="nav-icon">✎</span>Dziennik</button>
       <button id="nav-declutter" type="button" onclick="switchTab('declutter')"><span class="nav-icon">◎</span>Porządki</button>
       <button id="nav-ai" type="button" onclick="switchTab('ai')"><span class="nav-icon">↻</span>Rutyny</button>
@@ -354,18 +562,22 @@
 <script>
   const SUPABASE_URL = 'https://ujvyqvoyybngkwmwrulg.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_0mAefLQPum_ksmK6KrfxJw_BvxL5O8k';
+  const DAY_NAMES = { 1:'Pn', 2:'Wt', 3:'Śr', 4:'Cz', 5:'Pt', 6:'Sb', 0:'Nd' };
 
   let sb = null;
-  let energyMode = 'base'; // 'base' | 'floor'
+  let energyMode = 'base';
   let currentDate = todayISO();
+  let activeTaskBucket = 'priority';
   let routinesCache = [];
   let tasksCache = [];
   let suggestedOnboardingRoutines = [];
 
-  // Porządki (wyłącznie w pamięci RAM — zero zapisu zdjęć)
+  // Kropki powiadomień (zapisywane lokalnie)
+  let unreadBuckets = JSON.parse(localStorage.getItem('neuro_unread_buckets') || '{"priority":false,"other":false,"routine":false}');
+
   let declutterState = {
     imageB64: null, mime: 'image/jpeg', goal: '', idea: '',
-    steps: [], index: 0, checkpoints: 0, sessionId: null
+    steps: [], index: 0, checkpoints: 0
   };
 
   if ('serviceWorker' in navigator) {
@@ -387,23 +599,57 @@
     el.classList.remove('hidden');
     setTimeout(() => el.classList.add('hidden'), 3200);
   }
-  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  function closeAllModals() {
+    document.getElementById('modal-backdrop').classList.add('hidden');
+    document.getElementById('modal-chaos').classList.add('hidden');
+    document.getElementById('modal-settings').classList.add('hidden');
+  }
+  function openModal(id) {
+    closeAllModals();
+    document.getElementById('modal-backdrop').classList.remove('hidden');
+    document.getElementById(id).classList.remove('hidden');
+  }
   function setLoginError(msg) {
     const el = document.getElementById('login-err');
     if (el) el.textContent = msg || '';
   }
 
+  // --- KROPKI POWIADOMIEŃ ---
+  function saveUnread() {
+    localStorage.setItem('neuro_unread_buckets', JSON.stringify(unreadBuckets));
+    renderUnreadDots();
+  }
+  function markBucketUnread(bucket) {
+    if (activeTaskBucket === bucket && !document.getElementById('tab-tasks').classList.contains('hidden')) return;
+    unreadBuckets[bucket] = true;
+    saveUnread();
+  }
+  function clearBucketUnread(bucket) {
+    if (unreadBuckets[bucket]) {
+      unreadBuckets[bucket] = false;
+      saveUnread();
+    }
+  }
+  function renderUnreadDots() {
+    ['priority','other','routine'].forEach(b => {
+      const el = document.getElementById(`dot-${b}`);
+      if (el) el.classList.toggle('hidden', !unreadBuckets[b]);
+    });
+    const anyUnread = unreadBuckets.priority || unreadBuckets.other || unreadBuckets.routine;
+    const navDot = document.getElementById('nav-dot-tasks');
+    if (navDot) navDot.classList.toggle('hidden', !anyUnread);
+  }
+
+  // --- SUPABASE LOADER ---
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = src;
-      s.async = true;
+      s.src = src; s.async = true;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error(`Nie udało się wczytać: ${src}`));
       document.head.appendChild(s);
     });
   }
-
   async function ensureSupabaseClient() {
     if (sb) return sb;
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
@@ -438,9 +684,7 @@
     const body = { contents: [{ parts }] };
     if (jsonMode) body.generationConfig = { responseMimeType: 'application/json' };
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Błąd Gemini API');
@@ -455,84 +699,87 @@
     try {
       const client = await ensureSupabaseClient();
       const { data: { session }, error } = await client.auth.getSession();
-      if (error) {
-        setLoginError(error.message);
-        return;
-      }
-      if (session) {
-        await showApp();
-      }
+      if (error) return setLoginError(error.message);
+      if (session) await afterAuth();
     } catch (err) {
       setLoginError(err.message || 'Błąd inicjalizacji logowania.');
     }
   }
-
   async function handleLogin() {
     const btn = document.getElementById('login-btn');
     const email = document.getElementById('login-email').value.trim();
     const password = document.getElementById('login-pass').value;
     setLoginError('');
-    if (!email || !password) {
-      setLoginError('Wpisz e-mail i hasło.');
-      return;
-    }
+    if (!email || !password) return setLoginError('Wpisz e-mail i hasło.');
     if (btn) btn.disabled = true;
     try {
       const client = await ensureSupabaseClient();
       const { error } = await client.auth.signInWithPassword({ email, password });
-      if (error) {
-        setLoginError(error.message);
-        return;
-      }
-      await showApp();
+      if (error) return setLoginError(error.message);
+      await afterAuth();
     } catch (err) {
       setLoginError(err.message || 'Nie udało się zalogować.');
     } finally {
       if (btn) btn.disabled = false;
     }
   }
-
   async function handleLogout() {
     try {
       const client = await ensureSupabaseClient();
       await client.auth.signOut();
-    } finally {
-      location.reload();
+    } finally { location.reload(); }
+  }
+
+  // Sprawdza czy konfiguracja początkowa została zakończona (baza + localStorage)
+  async function afterAuth() {
+    document.getElementById('login-view').classList.add('hidden');
+    document.getElementById('set-gemini-key').value = localStorage.getItem('neuro_gemini_key') || '';
+    document.getElementById('set-gemini-model').value = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
+    const { data } = await sb.from('app_settings').select('*').eq('id', 1).maybeSingle();
+    const localDone = localStorage.getItem('neuro_onboarding_done') === '1';
+    const dbDone = Boolean(data?.onboarding_completed);
+
+    if (data?.journal_reminder_time) {
+      document.getElementById('set-journal-time').value = data.journal_reminder_time.slice(0,5);
+    }
+
+    if (dbDone || localDone) {
+      if (dbDone) localStorage.setItem('neuro_onboarding_done', '1');
+      await enterMainApp();
+    } else {
+      openOnboardingScreen();
     }
   }
 
-  async function showApp() {
-    document.getElementById('login-view').classList.add('hidden');
+  function openOnboardingScreen() {
+    closeAllModals();
+    document.getElementById('app-view').classList.add('hidden');
+    document.getElementById('onboarding-screen').classList.remove('hidden');
+  }
+
+  function skipOnboardingForNow() {
+    enterMainApp();
+  }
+
+  async function enterMainApp() {
+    document.getElementById('onboarding-screen').classList.add('hidden');
     document.getElementById('app-view').classList.remove('hidden');
     document.getElementById('task-date').value = currentDate;
-    document.getElementById('set-gemini-key').value = localStorage.getItem('neuro_gemini_key') || '';
-    document.getElementById('set-gemini-model').value = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
-    await loadSettings();
     await loadRoutines();
     await carryoverAndSeedToday();
     await loadTasksForDate();
+    renderUnreadDots();
     loadJournalHistory();
     loadDeclutterHistory();
   }
 
-  async function loadSettings() {
-    const { data } = await sb.from('app_settings').select('*').eq('id', 1).maybeSingle();
-    if (data) {
-      document.getElementById('set-journal-time').value = (data.journal_reminder_time || '21:30').slice(0,5);
-      if (!data.onboarding_completed) {
-        document.getElementById('onboarding-banner').classList.remove('hidden');
-      } else {
-        document.getElementById('onboarding-banner').classList.add('hidden');
-      }
-    }
-  }
-  function openSettings() { document.getElementById('modal-settings').classList.remove('hidden'); }
+  function openSettings() { openModal('modal-settings'); }
   async function saveSettings() {
     localStorage.setItem('neuro_gemini_key', document.getElementById('set-gemini-key').value.trim());
     localStorage.setItem('neuro_gemini_model', document.getElementById('set-gemini-model').value.trim() || 'gemini-2.5-flash');
     const jtime = document.getElementById('set-journal-time').value || '21:30';
     await sb.from('app_settings').update({ journal_reminder_time: jtime }).eq('id', 1);
-    closeModal('modal-settings');
+    closeAllModals();
     toast('Ustawienia zapisane.');
   }
 
@@ -544,11 +791,20 @@
     });
     const titles = { tasks: 'Checklisty', journal: 'Dziennik', declutter: 'Porządki', ai: 'Rutyny' };
     document.getElementById('page-title').textContent = titles[tab];
+    if (tab === 'tasks') clearBucketUnread(activeTaskBucket);
     if (tab === 'ai') renderManageRoutines();
   }
 
+  function switchTaskBucket(bucket) {
+    activeTaskBucket = bucket;
+    ['priority','other','routine'].forEach(b => {
+      document.getElementById(`btile-${b}`).classList.toggle('active', b === bucket);
+    });
+    clearBucketUnread(bucket);
+    renderTasks();
+  }
+
   // --- ONBOARDING AI ---
-  function openOnboarding() { document.getElementById('modal-onboarding').classList.remove('hidden'); }
   async function runOnboardingAI() {
     const goal = document.getElementById('ob-goal').value.trim();
     const peak = document.getElementById('ob-peak').value.trim();
@@ -576,7 +832,8 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
   async function saveOnboardingRoutines() {
     for (const r of suggestedOnboardingRoutines) {
       await sb.from('routines').insert({
-        title: r.title, base_version: r.base_version, floor_version: r.floor_version, active: true
+        title: r.title, base_version: r.base_version, floor_version: r.floor_version,
+        schedule_type: 'daily', schedule_days: [], active: true
       });
     }
     await sb.from('app_settings').update({
@@ -586,15 +843,29 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
       low_energy_window: document.getElementById('ob-low').value.trim(),
       main_drop_reasons: document.getElementById('ob-drop').value.trim()
     }).eq('id', 1);
-    closeModal('modal-onboarding');
-    document.getElementById('onboarding-banner').classList.add('hidden');
-    await loadRoutines();
-    await carryoverAndSeedToday();
-    await loadTasksForDate();
-    toast('Onboarding zakończony.');
+    localStorage.setItem('neuro_onboarding_done', '1');
+    toast('Konfiguracja zapisana.');
+    await enterMainApp();
   }
 
-  // --- ROUTINES & CARRYOVER ---
+  // --- HARMONOGRAM RUTYN ---
+  function isRoutineDueOnDate(r, isoDate) {
+    const type = r.schedule_type || 'daily';
+    const days = Array.isArray(r.schedule_days) ? r.schedule_days : [];
+    const d = new Date(isoDate + 'T12:00:00');
+    if (type === 'weekly') return days.includes(d.getDay());
+    if (type === 'monthly') return days.includes(d.getDate());
+    return true;
+  }
+  function formatScheduleLabel(r) {
+    const type = r.schedule_type || 'daily';
+    const days = Array.isArray(r.schedule_days) ? r.schedule_days : [];
+    const time = r.reminder_time ? ` · ${r.reminder_time.slice(0,5)}` : '';
+    if (type === 'weekly') return `${days.map(x => DAY_NAMES[x]).join(', ') || 'Wybrane dni'}${time}`;
+    if (type === 'monthly') return `${days[0] || 1}. dzień miesiąca${time}`;
+    return `Codziennie${time}`;
+  }
+
   async function loadRoutines() {
     const { data } = await sb.from('routines').select('*').eq('active', true).order('created_at');
     routinesCache = data || [];
@@ -615,7 +886,7 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
       .eq('scheduled_for', today).eq('bucket', 'routine');
     const existingIds = new Set((todayRoutines || []).map(x => x.routine_id));
     for (const r of routinesCache) {
-      if (!existingIds.has(r.id)) {
+      if (isRoutineDueOnDate(r, today) && !existingIds.has(r.id)) {
         await sb.from('tasks').insert({
           title: r.title, bucket: 'routine', routine_id: r.id, scheduled_for: today, status: 'todo'
         });
@@ -651,19 +922,21 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
   function renderTasks() {
     const rAlerts = document.getElementById('routine-alerts');
     rAlerts.innerHTML = '';
-    routinesCache.forEach(r => {
-      if (r.missed_streak >= 5) {
-        rAlerts.innerHTML += `<div class="card" style="border-color: var(--danger);">
-          <div class="row-between"><strong>Rewizja rutyny: ${escapeHtml(r.title)}</strong><span class="badge badge-danger">${r.missed_streak} dni przerwy</span></div>
-          <p class="muted" style="margin:6px 0;">Nie była robiona od ${r.missed_streak} dni — może próg albo pora dnia jest zła?</p>
-          <button class="btn btn-amber btn-sm" type="button" onclick="suggestRoutineChange('${r.id}')">Zaproponuj zmiany z AI</button>
-        </div>`;
-      } else if (r.missed_streak >= 2) {
-        rAlerts.innerHTML += `<div class="card" style="border-color: var(--amber);">
-          <div class="row-between"><span><strong>${escapeHtml(r.title)}</strong> — pominięta od ${r.missed_streak} dni</span><span class="badge badge-amber">Przypomnienie</span></div>
-        </div>`;
-      }
-    });
+    if (activeTaskBucket === 'routine') {
+      routinesCache.forEach(r => {
+        if (r.missed_streak >= 5) {
+          rAlerts.innerHTML += `<div class="card" style="border-color: var(--danger);">
+            <div class="row-between"><strong>Rewizja rutyny: ${escapeHtml(r.title)}</strong><span class="badge badge-danger">${r.missed_streak} dni przerwy</span></div>
+            <p class="muted" style="margin:6px 0;">Nie była robiona od ${r.missed_streak} dni — może próg albo pora dnia jest zła?</p>
+            <button class="btn btn-amber btn-sm" type="button" onclick="suggestRoutineChange('${r.id}')">Zaproponuj zmiany z AI</button>
+          </div>`;
+        } else if (r.missed_streak >= 2) {
+          rAlerts.innerHTML += `<div class="card" style="border-color: var(--amber);">
+            <div class="row-between"><span><strong>${escapeHtml(r.title)}</strong> — pominięta od ${r.missed_streak} dni</span><span class="badge badge-amber">Przypomnienie</span></div>
+          </div>`;
+        }
+      });
+    }
 
     const lists = { routine: [], priority: [], other: [], deferred: [] };
     tasksCache.forEach(t => {
@@ -671,15 +944,28 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
       else lists[t.bucket]?.push(t);
     });
 
-    document.getElementById('list-routines').innerHTML = lists.routine.length ? lists.routine.map(taskCard).join('') : '<p class="muted">Brak rutyn na ten dzień.</p>';
-    document.getElementById('list-priority').innerHTML = lists.priority.length ? lists.priority.map(taskCard).join('') : '<p class="muted">Brak priorytetów.</p>';
-    document.getElementById('list-other').innerHTML = lists.other.length ? lists.other.map(taskCard).join('') : '<p class="muted">Pusto.</p>';
+    ['priority','other','routine'].forEach(b => {
+      const pending = lists[b].filter(x => x.status !== 'done').length;
+      document.getElementById(`count-${b}`).textContent = `${pending} do zrobienia`;
+    });
+
+    const activeItems = lists[activeTaskBucket] || [];
+    const emptyMsgs = {
+      priority: 'Brak priorytetów na ten dzień.',
+      other: 'Brak pozostałych zadań.',
+      routine: 'Brak zaplanowanych rutyn na ten dzień.'
+    };
+    document.getElementById('active-bucket-list').innerHTML = activeItems.length
+      ? activeItems.map(taskCard).join('')
+      : `<div class="card"><p class="muted" style="text-align:center;">${emptyMsgs[activeTaskBucket]}</p></div>`;
+
     document.getElementById('deferred-wrap').classList.toggle('hidden', lists.deferred.length === 0);
     document.getElementById('list-deferred').innerHTML = lists.deferred.map(taskCard).join('');
   }
   function taskCard(t) {
     const routine = t.routine_id ? routinesCache.find(r => r.id === t.routine_id) : null;
     const sub = routine ? (energyMode === 'base' ? routine.base_version : routine.floor_version) : '';
+    const timeTag = routine?.reminder_time ? `<span class="badge">⏰ ${routine.reminder_time.slice(0,5)}</span>` : '';
     const isDone = t.status === 'done';
     const isDef = t.status === 'deferred_intentional';
     const staleBadge = (!isDone && !isDef && t.bucket !== 'routine' && t.stale_days >= 2)
@@ -693,9 +979,9 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
       <div class="row" style="align-items:flex-start;">
         <button class="check-btn ${isDone ? 'checked' : ''}" type="button" onclick="toggleTask('${t.id}', '${t.status}', '${t.routine_id || ''}')">${isDone ? '✓' : ''}</button>
         <div style="flex:1;">
-          <div class="task-title">${escapeHtml(t.title)} ${staleBadge}</div>
-          ${sub ? `<div class="muted" style="font-size:0.8rem;">${energyMode === 'base' ? 'Baza' : '5 min'}: ${escapeHtml(sub)}</div>` : ''}
-          ${isDef && t.deferred_reason ? `<div class="muted" style="font-size:0.8rem;">Powód: ${escapeHtml(t.deferred_reason)}</div>` : ''}
+          <div class="task-title">${escapeHtml(t.title)} ${timeTag} ${staleBadge}</div>
+          ${sub ? `<div class="muted" style="font-size:0.8rem; margin-top:2px;">${energyMode === 'base' ? 'Baza' : '5 min'}: ${escapeHtml(sub)}</div>` : ''}
+          ${isDef && t.deferred_reason ? `<div class="muted" style="font-size:0.8rem; margin-top:2px;">Powód: ${escapeHtml(t.deferred_reason)}</div>` : ''}
         </div>
       </div>
       <div class="row" style="justify-content:flex-end;">
@@ -710,6 +996,7 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
     if (!title) return;
     await sb.from('tasks').insert({ title, bucket, scheduled_for: currentDate, status: 'todo' });
     document.getElementById('new-task-title').value = '';
+    if (bucket !== activeTaskBucket) markBucketUnread(bucket);
     await loadTasksForDate();
   }
   async function toggleTask(id, status, routineId) {
@@ -753,6 +1040,7 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
         });
       }
       await sb.from('tasks').update({ status: 'deferred_intentional', deferred_reason: 'Rozbite na mikro-kroki' }).eq('id', id);
+      markBucketUnread(t.bucket);
       await loadTasksForDate();
       toast('Dodano mikro-kroki.');
     } catch (e) { toast(e.message); }
@@ -769,7 +1057,7 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
   }
 
   // --- CHAOS ---
-  function openChaosModal() { document.getElementById('modal-chaos').classList.remove('hidden'); }
+  function openChaosModal() { openModal('modal-chaos'); }
   async function processChaos() {
     const text = document.getElementById('chaos-input').value.trim();
     if (!text) return;
@@ -782,13 +1070,18 @@ Rozłóż to na listy. Zwróć WYŁĄCZNIE JSON:
         null, 'image/jpeg', true
       );
       const parsed = JSON.parse(raw);
-      for (const x of (parsed.priority || [])) await sb.from('tasks').insert({ title: x, bucket: 'priority', scheduled_for: currentDate, status: 'todo' });
-      for (const x of (parsed.other || [])) await sb.from('tasks').insert({ title: x, bucket: 'other', scheduled_for: currentDate, status: 'todo' });
-      for (const x of (parsed.deferred || [])) await sb.from('tasks').insert({ title: x, bucket: 'other', scheduled_for: currentDate, status: 'deferred_intentional', deferred_reason: 'Z chaosu — odłożone świadomie' });
+      const pList = parsed.priority || [];
+      const oList = parsed.other || [];
+      const dList = parsed.deferred || [];
+      for (const x of pList) await sb.from('tasks').insert({ title: x, bucket: 'priority', scheduled_for: currentDate, status: 'todo' });
+      for (const x of oList) await sb.from('tasks').insert({ title: x, bucket: 'other', scheduled_for: currentDate, status: 'todo' });
+      for (const x of dList) await sb.from('tasks').insert({ title: x, bucket: 'other', scheduled_for: currentDate, status: 'deferred_intentional', deferred_reason: 'Z chaosu — odłożone świadomie' });
+      if (pList.length) markBucketUnread('priority');
+      if (oList.length) markBucketUnread('other');
       document.getElementById('chaos-input').value = '';
-      closeModal('modal-chaos');
+      closeAllModals();
       await loadTasksForDate();
-      toast('Chaos uporządkowany.');
+      toast('Chaos uporządkowany — sprawdź sekcje z kropką.');
     } catch (e) { toast(e.message); }
   }
 
@@ -936,12 +1229,8 @@ Na podstawie zdjęcia ułóż 6 konkretnych, drobnych kroków w logicznej kolejn
     } catch (e) { toast(e.message); }
   }
   function nextDeclutterStep() {
-    if (declutterState.index + 1 >= declutterState.steps.length) {
-      finishDeclutterSession();
-    } else {
-      declutterState.index += 1;
-      renderDeclutterStep();
-    }
+    if (declutterState.index + 1 >= declutterState.steps.length) finishDeclutterSession();
+    else { declutterState.index += 1; renderDeclutterStep(); }
   }
   async function finishDeclutterSession() {
     try {
@@ -949,12 +1238,9 @@ Na podstawie zdjęcia ułóż 6 konkretnych, drobnych kroków w logicznej kolejn
         `Napisz krótkie (2 zdania) konkretne podsumowanie zakończonych porządków. Cel: ${declutterState.goal}. Liczba kroków: ${declutterState.index + 1}.`
       );
       await sb.from('declutter_sessions').insert({
-        goal: declutterState.goal,
-        user_idea: declutterState.idea,
-        steps_taken: declutterState.index + 1,
-        checkpoints_count: declutterState.checkpoints,
-        summary,
-        finished_at: new Date().toISOString()
+        goal: declutterState.goal, user_idea: declutterState.idea,
+        steps_taken: declutterState.index + 1, checkpoints_count: declutterState.checkpoints,
+        summary, finished_at: new Date().toISOString()
       });
       document.getElementById('declutter-active').classList.add('hidden');
       document.getElementById('declutter-preview').classList.add('hidden');
@@ -972,25 +1258,57 @@ Na podstawie zdjęcia ułóż 6 konkretnych, drobnych kroków w logicznej kolejn
   }
 
   // --- MANAGE ROUTINES ---
+  function toggleRoutineScheduleUI() {
+    const type = document.getElementById('r-schedule-type').value;
+    document.getElementById('r-weekly-picker').classList.toggle('hidden', type !== 'weekly');
+    document.getElementById('r-monthly-picker').classList.toggle('hidden', type !== 'monthly');
+  }
+  function toggleDayChip(btn) { btn.classList.toggle('active'); }
+
   async function addRoutineManual() {
     const title = document.getElementById('r-title').value.trim();
     const base_version = document.getElementById('r-base').value.trim();
     const floor_version = document.getElementById('r-floor').value.trim();
-    if (!title) return;
-    await sb.from('routines').insert({ title, base_version, floor_version, active: true });
+    const schedule_type = document.getElementById('r-schedule-type').value;
+    const reminder_time = document.getElementById('r-reminder-time').value || null;
+    if (!title) return toast('Wpisz nazwę rutyny.');
+
+    let schedule_days = [];
+    if (schedule_type === 'weekly') {
+      schedule_days = Array.from(document.querySelectorAll('.day-chip.active')).map(el => Number(el.dataset.day));
+      if (!schedule_days.length) return toast('Wybierz przynajmniej jeden dzień tygodnia.');
+    } else if (schedule_type === 'monthly') {
+      const mDay = Math.min(31, Math.max(1, Number(document.getElementById('r-month-day').value) || 1));
+      schedule_days = [mDay];
+    }
+
+    await sb.from('routines').insert({
+      title, base_version, floor_version,
+      schedule_type, schedule_days, reminder_time,
+      active: true
+    });
     document.getElementById('r-title').value = '';
     document.getElementById('r-base').value = '';
     document.getElementById('r-floor').value = '';
+    document.getElementById('r-reminder-time').value = '';
+    document.querySelectorAll('.day-chip.active').forEach(el => el.classList.remove('active'));
     await loadRoutines();
     await carryoverAndSeedToday();
+    await loadTasksForDate();
     renderManageRoutines();
-    toast('Rutyna dodana.');
+    toast('Rutyna zapisana.');
   }
   function renderManageRoutines() {
     document.getElementById('manage-routines-list').innerHTML = routinesCache.map(r => `
       <div class="card">
-        <div class="row-between"><strong>${escapeHtml(r.title)}</strong><button class="btn btn-danger btn-sm" type="button" onclick="deactivateRoutine('${r.id}')">Wyłącz</button></div>
-        <p class="muted" style="margin-top:4px;">Baza: ${escapeHtml(r.base_version || '-')}</p>
+        <div class="row-between">
+          <div>
+            <strong>${escapeHtml(r.title)}</strong>
+            <div style="margin-top:4px;"><span class="badge badge-accent">${escapeHtml(formatScheduleLabel(r))}</span></div>
+          </div>
+          <button class="btn btn-danger btn-sm" type="button" onclick="deactivateRoutine('${r.id}')">Wyłącz</button>
+        </div>
+        <p class="muted" style="margin-top:8px;">Baza: ${escapeHtml(r.base_version || '-')}</p>
         <p class="muted">Minimum (5 min): ${escapeHtml(r.floor_version || '-')}</p>
       </div>`).join('') || '<p class="muted">Brak aktywnych rutyn.</p>';
   }
