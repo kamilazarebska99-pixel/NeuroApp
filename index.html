@@ -20,8 +20,6 @@
 
     :root {
 
-      /* Nowoczesny, ciemny interfejs w głębokich zielono-szałwiowych odcieniach */
-
       --bg: #0c1310;
 
       --bg-grad: radial-gradient(circle at 50% -12%, rgba(92, 168, 132, 0.16), transparent 46%), #0c1310;
@@ -122,15 +120,11 @@
 
 
 
-    /* Ikony SVG */
-
     .icon-svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
     .icon-lg { width: 22px; height: 22px; }
 
 
-
-    /* Karty */
 
     .card {
 
@@ -171,8 +165,6 @@
     .col { display: flex; flex-direction: column; gap: 11px; }
 
 
-
-    /* Przyciski */
 
     .btn {
 
@@ -238,8 +230,6 @@
 
 
 
-    /* Pola */
-
     input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], input[type="number"], textarea, select {
 
       width: 100%;
@@ -274,8 +264,6 @@
 
 
 
-    /* Etykiety */
-
     .badge {
 
       display: inline-flex; align-items: center; gap: 4px;
@@ -295,8 +283,6 @@
     .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: var(--border-light); }
 
 
-
-    /* Pasek postępu dnia (w stylu nowoczesnego dashboardu) */
 
     .progress-card {
 
@@ -331,8 +317,6 @@
     }
 
 
-
-    /* Kafelki podsekcji w Liście zadań */
 
     .bucket-grid {
 
@@ -420,8 +404,6 @@
 
 
 
-    /* Zadania */
-
     .task-item {
 
       background: var(--surface);
@@ -466,8 +448,6 @@
 
 
 
-    /* Zwijalna lista ukończonych */
-
     details.done-collapse {
 
       margin-top: 12px;
@@ -497,8 +477,6 @@
     details.done-collapse[open] summary { margin-bottom: 10px; color: var(--text-soft); }
 
 
-
-    /* Kategorie i dynamiczne kafelki propozycji w Rutynach */
 
     .cat-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
 
@@ -586,8 +564,6 @@
 
 
 
-    /* Dni tygodnia */
-
     .days-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 
     .day-chip {
@@ -603,8 +579,6 @@
     .day-chip.active { background: var(--accent); color: #0b1510; border-color: var(--accent); }
 
 
-
-    /* Aparat */
 
     .camera-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -622,8 +596,6 @@
 
 
 
-    /* Powitanie */
-
     .welcome-list { display: flex; flex-direction: column; gap: 10px; }
 
     .welcome-item {
@@ -639,8 +611,6 @@
     .welcome-item span { font-size: 0.83rem; color: var(--muted); }
 
 
-
-    /* Górny pasek i pływająca dolna nawigacja (pill bar) */
 
     .topbar {
 
@@ -737,6 +707,8 @@
       max-height: 86vh; overflow-y: auto;
 
     }
+
+    .deadline-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
   </style>
 
@@ -916,21 +888,9 @@
 
           <div>
 
-            <strong>Lista zadań z pomocą AI</strong>
+            <strong>Lista zadań z deadline'em i pomocą AI</strong>
 
-            <span>Nie wiesz, czy coś jest priorytetem? Wybierz „Nie wiem” — AI zada 2 krótkie pytania i podpowie decyzję. Ukończone rzeczy chowają się w zwijanej liście.</span>
-
-          </div>
-
-        </div>
-
-        <div class="welcome-item">
-
-          <div>
-
-            <strong>Przypomnienia po 2 i 5 dniach</strong>
-
-            <span>Po <strong>2 dniach</strong> zastoju dostaniesz łagodne przypomnienie i opcję rozbicia zadania, a po <strong>5 dniach</strong> AI zaproponuje zmianę progu lub pory.</span>
+            <span>Ustaw dokładny termin (data i godzina, sam dzień albo bez terminu). Jeśli nie wiesz, czy coś jest priorytetem, wybierz „Nie wiem” — AI zada 2 krótkie pytania i podpowie decyzję.</span>
 
           </div>
 
@@ -940,9 +900,21 @@
 
           <div>
 
-            <strong>Rutyny dopasowane do kategorii</strong>
+            <strong>Przypomnienia po 2 i 5 dniach oraz powiadomienia na telefon</strong>
 
-            <span>Wybierz kategorię (np. Pielęgnacja, Dom, Zdrowie), a poniżej pojawią się 5 gotowych propozycji, które możesz dodać jednym kliknięciem.</span>
+            <span>Włącz powiadomienia w Ustawieniach, aby dostawać przypomnienia o deadline'ach, rutynach i wieczornym dzienniku.</span>
+
+          </div>
+
+        </div>
+
+        <div class="welcome-item">
+
+          <div>
+
+            <strong>Rutyny dopasowane do kategorii (6 propozycji)</strong>
+
+            <span>Wybierz kategorię (np. Pielęgnacja, Dom, Zdrowie), a poniżej pojawią się 6 gotowych propozycji do dodania jednym kliknięciem.</span>
 
           </div>
 
@@ -1044,9 +1016,21 @@
 
             <input id="new-task-title" type="text" placeholder="Wpisz nowe zadanie..." />
 
-            <div class="row">
 
-              <select id="new-task-bucket" style="max-width: 180px;">
+
+            <div class="deadline-row">
+
+              <select id="new-task-deadline-mode" onchange="toggleDeadlineInputs()">
+
+                <option value="none">Bez terminu końcowego</option>
+
+                <option value="date">Tylko data</option>
+
+                <option value="datetime">Data i godzina</option>
+
+              </select>
+
+              <select id="new-task-bucket">
 
                 <option value="priority">Priorytet</option>
 
@@ -1056,9 +1040,21 @@
 
               </select>
 
-              <button class="btn btn-primary" type="button" style="flex:1;" onclick="addTask()">Dodaj</button>
+            </div>
+
+
+
+            <div id="deadline-inputs-wrap" class="deadline-row hidden">
+
+              <input id="new-task-deadline-date" type="date" />
+
+              <input id="new-task-deadline-time" type="time" class="hidden" />
 
             </div>
+
+
+
+            <button class="btn btn-primary" type="button" onclick="addTask()">Dodaj zadanie</button>
 
           </div>
 
@@ -1434,7 +1430,7 @@
 
 
 
-      <!-- TAB 4: RUTYNY (z paskiem postępu + kategoriami i 5 kafelkami propozycji dla każdej) -->
+      <!-- TAB 4: RUTYNY -->
 
       <section id="tab-ai" class="hidden">
 
@@ -1564,7 +1560,7 @@
 
 
 
-    <!-- MODAL: AI POMOC W PRIORYTECIE ("Nie wiem") -->
+    <!-- MODAL: AI POMOC W PRIORYTECIE -->
 
     <div id="modal-triage" class="card modal-sheet hidden">
 
@@ -1646,6 +1642,28 @@
 
       <div class="col">
 
+        <div class="card card-accent" style="margin-bottom:2px; padding:12px 14px;">
+
+          <div class="row-between">
+
+            <div>
+
+              <strong style="font-size:0.9rem;">Powiadomienia na telefon</strong>
+
+              <p class="muted" id="notif-status-text" style="font-size:0.8rem;">Sprawdzam status...</p>
+
+            </div>
+
+            <button class="btn btn-primary btn-sm" type="button" id="notif-enable-btn" onclick="enablePhoneNotifications()">Włącz</button>
+
+          </div>
+
+          <button class="btn btn-sm" type="button" style="margin-top:8px; width:100%;" onclick="sendTestNotification()">Wyślij testowe powiadomienie</button>
+
+        </div>
+
+
+
         <label class="field-label">Klucz Gemini API (zapisywany lokalnie na tym urządzeniu)</label>
 
         <input id="set-gemini-key" type="password" placeholder="AIza..." />
@@ -1669,8 +1687,6 @@
     </div>
 
 
-
-    <!-- PŁYWAJĄCA DOLNA NAWIGACJA -->
 
     <nav class="bottom-nav">
 
@@ -1726,7 +1742,7 @@
 
 
 
-  // Po 5 różnych propozycji dla każdej kategorii rutyn
+  // Po 6 propozycji dla każdej kategorii rutyn
 
   const ROUTINE_CATALOG = {
 
@@ -1740,7 +1756,9 @@
 
       { title: 'Balsamowanie ciała', base: 'Balsam po prysznicu na całe ciało', floor: 'Krem do rąk i łokci' },
 
-      { title: 'Chwila dla włosów', base: 'Olejowanie lub rozczesanie i wcierka', floor: 'Delikatne rozczesanie' }
+      { title: 'Chwila dla włosów', base: 'Olejowanie lub rozczesanie i wcierka', floor: 'Delikatne rozczesanie' },
+
+      { title: 'Dłonie i paznokcie', base: 'Oliwka do skórek + krem odżywczy', floor: 'Krem do rąk przed snem' }
 
     ],
 
@@ -1754,7 +1772,9 @@
 
       { title: 'Wietrzenie mieszkania', base: 'Otworzyć okna na 10 min w pokojach', floor: 'Uchylić jedno okno na 3 min' },
 
-      { title: 'Pościel i sypialnia', base: 'Pościelić łóżko i ogarnąć szafkę nocną', floor: 'Równo naciągnąć kołdrę' }
+      { title: 'Pościel i sypialnia', base: 'Pościelić łóżko i ogarnąć szafkę nocną', floor: 'Równo naciągnąć kołdrę' },
+
+      { title: 'Łazienka na błysk', base: 'Przetrzeć umywalkę i lustro', floor: 'Odłożyć kosmetyki na półkę' }
 
     ],
 
@@ -1768,7 +1788,9 @@
 
       { title: 'Ciepły posiłek', base: 'Zjeść pełnowartościowe śniadanie/obiad', floor: 'Przekąska z białkiem lub owoc' },
 
-      { title: 'Notatka o cyklu / samopoczuciu', base: 'Zapisać energię i objawy dnia', floor: '1 słowo o nastroju' }
+      { title: 'Notatka o cyklu / samopoczuciu', base: 'Zapisać energię i objawy dnia', floor: '1 słowo o nastroju' },
+
+      { title: 'Regularny sen', base: 'Położyć się o stałej porze', floor: 'Przewietrzyć sypialnię przed snem' }
 
     ],
 
@@ -1782,7 +1804,9 @@
 
       { title: 'Oddech 4-7-8', base: '5 minut spokojnego oddychania', floor: '3 powolne wydechy' },
 
-      { title: 'Dziennik wdzięczności', base: '3 małe dobre rzeczy z dnia', floor: '1 rzecz, która dziś wyszła' }
+      { title: 'Dziennik wdzięczności', base: '3 małe dobre rzeczy z dnia', floor: '1 rzecz, która dziś wyszła' },
+
+      { title: 'Ulubiona muzyka / cisza', base: '10 min bez bodźców z zamkniętymi oczami', floor: '2 minuty spokojnej ciszy' }
 
     ],
 
@@ -1796,7 +1820,9 @@
 
       { title: 'Krótki budżet', base: 'Zerknąć na wydatki tygodnia', floor: 'Sprawdzić saldo konta' },
 
-      { title: 'Przygotowanie ubrań', base: 'Wybrać strój na jutro wieczorem', floor: 'Położyć tylko bieliznę/bluzkę' }
+      { title: 'Przygotowanie ubrań', base: 'Wybrać strój na jutro wieczorem', floor: 'Położyć tylko bieliznę/bluzkę' },
+
+      { title: 'Plecak / torebka na jutro', base: 'Sprawdzić klucze, dokumenty i ładowarkę', floor: 'Odłożyć klucze w jedno miejsce' }
 
     ]
 
@@ -1805,8 +1831,6 @@
 
 
   let activeRoutineCategory = 'Pielęgnacja siebie';
-
-
 
   let sb = null;
 
@@ -1824,7 +1848,7 @@
 
   let cachedAppSettings = null;
 
-  let triageState = { title: '', questions: '' };
+  let triageState = { title: '', questions: '', deadline: null };
 
 
 
@@ -1833,6 +1857,12 @@
   let milestones = JSON.parse(localStorage.getItem('neuro_milestones') || '[]');
 
   let routineCategories = JSON.parse(localStorage.getItem('neuro_routine_categories') || '{}');
+
+  let taskDeadlines = JSON.parse(localStorage.getItem('neuro_task_deadlines') || '{}');
+
+  let sentNotifications = JSON.parse(localStorage.getItem('neuro_sent_notifs') || '{}');
+
+  let notifTimer = null;
 
 
 
@@ -1880,6 +1910,14 @@
 
   }
 
+  function currentTimeHHMM() {
+
+    const d = new Date();
+
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+
+  }
+
   function addDays(iso, delta) {
 
     const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + delta); return d.toISOString().slice(0, 10);
@@ -1919,6 +1957,326 @@
   }
 
   function setLoginError(msg) { const el = document.getElementById('login-err'); if (el) el.textContent = msg || ''; }
+
+
+
+  // --- POWIADOMIENIA NA TELEFON ---
+
+  function updateNotifStatusUI() {
+
+    const statusEl = document.getElementById('notif-status-text');
+
+    const btnEl = document.getElementById('notif-enable-btn');
+
+    if (!statusEl || !btnEl) return;
+
+    if (!('Notification' in window)) {
+
+      statusEl.textContent = 'Twoja przeglądarka nie obsługuje powiadomień.';
+
+      btnEl.disabled = true;
+
+      return;
+
+    }
+
+    if (Notification.permission === 'granted') {
+
+      statusEl.textContent = 'Aktywne — dostaniesz przypomnienia o deadline’ach, rutynach i dzienniku.';
+
+      btnEl.textContent = 'Włączone';
+
+      btnEl.disabled = true;
+
+    } else if (Notification.permission === 'denied') {
+
+      statusEl.textContent = 'Zablokowane w ustawieniach telefonu/przeglądarki.';
+
+      btnEl.textContent = 'Zablokowane';
+
+      btnEl.disabled = true;
+
+    } else {
+
+      statusEl.textContent = 'Kliknij „Włącz”, aby otrzymywać powiadomienia na telefon.';
+
+      btnEl.textContent = 'Włącz';
+
+      btnEl.disabled = false;
+
+    }
+
+  }
+
+  async function enablePhoneNotifications() {
+
+    if (!('Notification' in window)) return toast('Brak obsługi powiadomień.');
+
+    const perm = await Notification.requestPermission();
+
+    updateNotifStatusUI();
+
+    if (perm === 'granted') {
+
+      toast('Powiadomienia włączone!');
+
+      showDeviceNotification('NeuroApp', 'Powiadomienia są aktywne — będziemy przypominać spokojnie i na czas.');
+
+      startNotificationWatcher();
+
+    } else {
+
+      toast('Nie udzielono zgody na powiadomienia.');
+
+    }
+
+  }
+
+  async function showDeviceNotification(title, body) {
+
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    try {
+
+      if ('serviceWorker' in navigator) {
+
+        const reg = await navigator.serviceWorker.ready;
+
+        await reg.showNotification(title, {
+
+          body,
+
+          icon: 'icon-192.png',
+
+          badge: 'icon-192.png',
+
+          vibrate: [120, 60, 120]
+
+        });
+
+        return;
+
+      }
+
+    } catch (_) {}
+
+    try { new Notification(title, { body }); } catch (_) {}
+
+  }
+
+  function sendTestNotification() {
+
+    if (!('Notification' in window) || Notification.permission !== 'granted') {
+
+      return toast('Najpierw włącz powiadomienia przyciskiem powyżej.');
+
+    }
+
+    showDeviceNotification('NeuroApp · Test', 'To jest testowe powiadomienie na Twój telefon.');
+
+    toast('Wysłano testowe powiadomienie.');
+
+  }
+
+  function markNotifSent(key) {
+
+    sentNotifications[key] = true;
+
+    localStorage.setItem('neuro_sent_notifs', JSON.stringify(sentNotifications));
+
+  }
+
+  function startNotificationWatcher() {
+
+    if (notifTimer) clearInterval(notifTimer);
+
+    checkScheduledNotifications();
+
+    notifTimer = setInterval(checkScheduledNotifications, 30000);
+
+  }
+
+  function checkScheduledNotifications() {
+
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    const today = todayISO();
+
+    const hhmm = currentTimeHHMM();
+
+
+
+    // 1. Przypomnienie o wieczornym dzienniku
+
+    const jTime = (document.getElementById('set-journal-time')?.value || '21:30').slice(0,5);
+
+    const jKey = `journal_${today}_${jTime}`;
+
+    if (hhmm === jTime && !sentNotifications[jKey]) {
+
+      markNotifSent(jKey);
+
+      showDeviceNotification('NeuroApp · Wieczorny dziennik', 'Czas na 3 krótkie pytania na koniec dnia.');
+
+    }
+
+
+
+    // 2. Przypomnienia o rutynach
+
+    routinesCache.forEach(r => {
+
+      if (!r.reminder_time || !isRoutineDueOnDate(r, today)) return;
+
+      const rTime = r.reminder_time.slice(0,5);
+
+      const rKey = `routine_${r.id}_${today}_${rTime}`;
+
+      if (hhmm === rTime && !sentNotifications[rKey]) {
+
+        const taskDone = tasksCache.some(t => t.routine_id === r.id && t.status === 'done');
+
+        if (!taskDone) {
+
+          markNotifSent(rKey);
+
+          showDeviceNotification(`Rutyna: ${r.title}`, `Baza: ${r.base_version || '—'} · Min: ${r.floor_version || '5 min'}`);
+
+        }
+
+      }
+
+    });
+
+
+
+    // 3. Przypomnienia o deadline'ach zadań
+
+    tasksCache.forEach(t => {
+
+      if (t.status === 'done' || t.status === 'deferred_intentional') return;
+
+      const dl = taskDeadlines[t.id];
+
+      if (!dl || dl.mode === 'none') return;
+
+      if (dl.mode === 'datetime' && dl.date === today && dl.time === hhmm) {
+
+        const key = `task_${t.id}_${today}_${hhmm}`;
+
+        if (!sentNotifications[key]) {
+
+          markNotifSent(key);
+
+          showDeviceNotification('Deadline zadania', `${t.title} — termin właśnie teraz (${dl.time}).`);
+
+        }
+
+      }
+
+    });
+
+  }
+
+
+
+  // --- DEADLINE DLA ZADAŃ ---
+
+  function toggleDeadlineInputs() {
+
+    const mode = document.getElementById('new-task-deadline-mode').value;
+
+    const wrap = document.getElementById('deadline-inputs-wrap');
+
+    const dateInput = document.getElementById('new-task-deadline-date');
+
+    const timeInput = document.getElementById('new-task-deadline-time');
+
+    if (mode === 'none') {
+
+      wrap.classList.add('hidden');
+
+      dateInput.value = '';
+
+      timeInput.value = '';
+
+    } else if (mode === 'date') {
+
+      wrap.classList.remove('hidden');
+
+      if (!dateInput.value) dateInput.value = currentDate;
+
+      timeInput.classList.add('hidden');
+
+      timeInput.value = '';
+
+    } else {
+
+      wrap.classList.remove('hidden');
+
+      if (!dateInput.value) dateInput.value = currentDate;
+
+      timeInput.classList.remove('hidden');
+
+    }
+
+  }
+
+  function getSelectedDeadline() {
+
+    const mode = document.getElementById('new-task-deadline-mode').value;
+
+    const date = document.getElementById('new-task-deadline-date').value || '';
+
+    const time = document.getElementById('new-task-deadline-time').value || '';
+
+    if (mode === 'none') return { mode: 'none', date: '', time: '' };
+
+    if (mode === 'date') return { mode: 'date', date: date || currentDate, time: '' };
+
+    return { mode: 'datetime', date: date || currentDate, time: time || '18:00' };
+
+  }
+
+  function resetDeadlineForm() {
+
+    document.getElementById('new-task-deadline-mode').value = 'none';
+
+    document.getElementById('new-task-deadline-date').value = '';
+
+    document.getElementById('new-task-deadline-time').value = '';
+
+    toggleDeadlineInputs();
+
+  }
+
+  function saveTaskDeadline(taskId, dl) {
+
+    if (!taskId) return;
+
+    if (!dl || dl.mode === 'none') delete taskDeadlines[taskId];
+
+    else taskDeadlines[taskId] = dl;
+
+    localStorage.setItem('neuro_task_deadlines', JSON.stringify(taskDeadlines));
+
+  }
+
+  function formatDeadlineBadge(taskId, isDone) {
+
+    const dl = taskDeadlines[taskId];
+
+    if (!dl || dl.mode === 'none') return '';
+
+    const today = todayISO();
+
+    const isOverdue = !isDone && (dl.date < today || (dl.date === today && dl.mode === 'datetime' && dl.time && dl.time < currentTimeHHMM()));
+
+    const label = dl.mode === 'datetime' ? `${dl.date} · ${dl.time}` : `Do ${dl.date}`;
+
+    return `<span class="badge ${isOverdue ? 'badge-danger' : 'badge-accent'}">${escapeHtml(label)}</span>`;
+
+  }
 
 
 
@@ -2254,11 +2612,13 @@
 
     loadDeclutterHistory();
 
+    updateNotifStatusUI();
+
+    startNotificationWatcher();
+
   }
 
 
-
-  // --- KATEGORIE I 5 DYNAMICZNYCH PROPOZYCJI W RUTYNACH ---
 
   function renderRoutineCategoryUI() {
 
@@ -2294,19 +2654,11 @@
 
   }
 
-  function selectRoutineCategory(cat) {
-
-    activeRoutineCategory = cat;
-
-    renderRoutineCategoryUI();
-
-  }
+  function selectRoutineCategory(cat) { activeRoutineCategory = cat; renderRoutineCategoryUI(); }
 
   function quickAddRoutineFromCatalog(cat, idx) {
 
-    const item = (ROUTINE_CATALOG[cat] || [])[idx];
-
-    if (!item) return;
+    const item = (ROUTINE_CATALOG[cat] || [])[idx]; if (!item) return;
 
     document.getElementById('r-title').value = item.title;
 
@@ -2339,8 +2691,6 @@
   }
 
 
-
-  // --- CYKL 30 DNI ---
 
   function check30DayBanner() {
 
@@ -2458,7 +2808,15 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
 
 
-  function openSettings() { document.getElementById('set-gemini-model').value = getActiveGeminiModel(); openModal('modal-settings'); }
+  function openSettings() {
+
+    document.getElementById('set-gemini-model').value = getActiveGeminiModel();
+
+    updateNotifStatusUI();
+
+    openModal('modal-settings');
+
+  }
 
   async function saveSettings() {
 
@@ -2738,6 +3096,8 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
     const isDone = t.status === 'done'; const isDef = t.status === 'deferred_intentional';
 
+    const deadlineTag = formatDeadlineBadge(t.id, isDone);
+
     const staleBadge = (!isDone && !isDef && t.bucket !== 'routine' && t.stale_days >= 2) ? `<span class="badge badge-warm">Wisi ${t.stale_days} dni</span>` : '';
 
     const splitBtn = (!isDone && !isDef && t.bucket !== 'routine' && t.stale_days >= 2) ? `<button class="btn btn-warm btn-sm" type="button" onclick="splitTaskAI('${t.id}')">Rozbij z AI</button>` : '';
@@ -2752,7 +3112,7 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
         <div style="flex:1;">
 
-          <div class="task-title">${escapeHtml(t.title)} ${timeTag} ${cat} ${staleBadge}</div>
+          <div class="task-title">${escapeHtml(t.title)} ${deadlineTag} ${timeTag} ${cat} ${staleBadge}</div>
 
           ${sub ? `<div class="muted" style="font-size:0.81rem; margin-top:3px;">${energyMode === 'base' ? 'Baza' : '5 min'}: ${escapeHtml(sub)}</div>` : ''}
 
@@ -2776,23 +3136,33 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
     const bucket = document.getElementById('new-task-bucket').value;
 
+    const deadline = getSelectedDeadline();
+
     if (!title) return;
 
-    if (bucket === 'unknown') { await openPriorityTriageModal(title); return; }
+    if (bucket === 'unknown') { await openPriorityTriageModal(title, deadline); return; }
 
-    await sb.from('tasks').insert({ title, bucket, scheduled_for: currentDate, status: 'todo' });
+    const schedDate = (deadline.mode !== 'none' && deadline.date) ? deadline.date : currentDate;
+
+    const { data: inserted } = await sb.from('tasks').insert({ title, bucket, scheduled_for: schedDate, status: 'todo' }).select().single();
+
+    if (inserted?.id) saveTaskDeadline(inserted.id, deadline);
 
     document.getElementById('new-task-title').value = '';
+
+    resetDeadlineForm();
 
     if (bucket !== activeTaskBucket) markBucketUnread(bucket);
 
     await loadTasksForDate();
 
+    if (deadline.mode === 'datetime') toast(`Dodano z deadline’em: ${deadline.date} ${deadline.time}`);
+
   }
 
-  async function openPriorityTriageModal(title) {
+  async function openPriorityTriageModal(title, deadline) {
 
-    triageState = { title, questions: '' };
+    triageState = { title, questions: '', deadline };
 
     document.getElementById('triage-task-name').textContent = `Zadanie: „${title}”`;
 
@@ -2834,9 +3204,19 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
   async function confirmTriageTask(bucket) {
 
-    await sb.from('tasks').insert({ title: triageState.title, bucket, scheduled_for: currentDate, status: 'todo' });
+    const dl = triageState.deadline;
 
-    document.getElementById('new-task-title').value = ''; closeAllModals();
+    const schedDate = (dl && dl.mode !== 'none' && dl.date) ? dl.date : currentDate;
+
+    const { data: inserted } = await sb.from('tasks').insert({ title: triageState.title, bucket, scheduled_for: schedDate, status: 'todo' }).select().single();
+
+    if (inserted?.id && dl) saveTaskDeadline(inserted.id, dl);
+
+    document.getElementById('new-task-title').value = '';
+
+    resetDeadlineForm();
+
+    closeAllModals();
 
     if (bucket !== activeTaskBucket) markBucketUnread(bucket);
 
@@ -2868,7 +3248,15 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
   async function restoreTask(id) { await sb.from('tasks').update({ status: 'todo', deferred_reason: null }).eq('id', id); await loadTasksForDate(); }
 
-  async function deleteTask(id) { await sb.from('tasks').delete().eq('id', id); await loadTasksForDate(); }
+  async function deleteTask(id) {
+
+    saveTaskDeadline(id, { mode: 'none' });
+
+    await sb.from('tasks').delete().eq('id', id);
+
+    await loadTasksForDate();
+
+  }
 
   async function splitTaskAI(id) {
 
