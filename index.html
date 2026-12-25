@@ -790,7 +790,7 @@
 
 
 
-  <!-- ONBOARDING -->
+  <!-- ONBOARDING + WYWIAD OSOBOWOŚCIOWY (10–30 PYTAŃ) -->
 
   <div id="onboarding-screen" class="wrap hidden" style="padding-top: 24px;">
 
@@ -800,7 +800,7 @@
 
         <div>
 
-          <span class="badge badge-accent">Konfiguracja profilu</span>
+          <span class="badge badge-accent" id="ob-stage-badge">Etap 1 / 2 · Podstawy</span>
 
           <h1 style="margin-top:6px;">Skalibrujmy NeuroApp</h1>
 
@@ -810,15 +810,19 @@
 
       </div>
 
-      <p class="muted">Odpowiedz na 4 krótkie pytania. AI samo dobierze liczbę rutyn (tak, żeby nie przytłoczyć), a co 30 dni zrobi z Tobą podsumowanie postępów.</p>
 
 
+      <!-- ETAP 1: 4 podstawowe pytania -->
 
-      <div class="col">
+      <div id="ob-stage-1" class="col">
+
+        <p class="muted">Najpierw 4 krótkie pytania bazowe. Na ich podstawie AI przeprowadzi z Tobą pogłębiony wywiad osobowościowy (10–30 pytań), żeby nie podawać sztampowych, przypadkowych rutyn.</p>
+
+
 
         <label class="field-label">1. Co chcesz osiągnąć / zmienić w najbliższych 30 dniach?</label>
 
-        <textarea id="ob-goal" placeholder="Np. odzyskać spokój rano, zadbać o siebie i porządek w domu..."></textarea>
+        <textarea id="ob-goal" placeholder="Np. odzyskać spokój rano, ogarnąć dom, skupić się na pracy..."></textarea>
 
 
 
@@ -840,17 +844,67 @@
 
 
 
-        <button class="btn btn-primary" type="button" onclick="runOnboardingAI()">Zaproponuj rutyny startowe</button>
+        <button class="btn btn-primary" type="button" id="ob-start-interview-btn" onclick="startPersonalityInterview()">Rozpocznij wywiad osobowościowy (10–30 pytań)</button>
 
-        <div id="ob-result" class="hidden col" style="margin-top:6px;">
+        <button class="btn btn-ghost btn-sm" type="button" style="align-self:center;" onclick="skipOnboardingForNow()">Pomiń na razie</button>
 
-          <div id="ob-preview" class="ai-box"></div>
+      </div>
 
-          <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz profil i zobacz powitanie</button>
+
+
+      <!-- ETAP 2: WYWIAD OSOBOWOŚCIOWY (10–30 pytań, jedno po drugim) -->
+
+      <div id="ob-stage-2" class="col hidden">
+
+        <div class="progress-track" style="margin-top:0;">
+
+          <div id="ob-interview-fill" class="progress-fill" style="width:5%;"></div>
 
         </div>
 
-        <button class="btn btn-ghost btn-sm" type="button" style="align-self:center;" onclick="skipOnboardingForNow()">Pomiń na razie</button>
+        <div class="row-between">
+
+          <span class="muted" id="ob-q-counter">Pytanie 1 / 12</span>
+
+          <span class="badge" id="ob-q-category">Profil</span>
+
+        </div>
+
+
+
+        <div id="ob-q-text" class="ai-box" style="font-size:0.98rem; color:var(--text);"></div>
+
+        <textarea id="ob-q-answer" placeholder="Twoja odpowiedź (może być krótka albo długa — im szczerzej, tym lepiej AI się dopasuje)..."></textarea>
+
+
+
+        <div class="row">
+
+          <button class="btn" type="button" id="ob-q-prev-btn" onclick="interviewPrev()">Wstecz</button>
+
+          <button class="btn btn-primary" type="button" style="flex:1;" id="ob-q-next-btn" onclick="interviewNext()">Dalej</button>
+
+        </div>
+
+        <button class="btn btn-ghost btn-sm" type="button" style="align-self:center;" onclick="backToOnboardingStage1()">Wróć do pytań bazowych</button>
+
+      </div>
+
+
+
+      <!-- ETAP 3: PODSUMOWANIE PROFILU + PROPOZYCJE RUTYN -->
+
+      <div id="ob-result" class="hidden col" style="margin-top:4px;">
+
+        <h2>Twój profil i dopasowane rutyny</h2>
+
+        <div id="ob-profile-summary" class="ai-box" style="border-left-color:var(--warm);"></div>
+
+        <div id="ob-preview" class="ai-box"></div>
+
+        <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz profil i zobacz powitanie</button>
+
+        <button class="btn btn-sm" type="button" onclick="regenerateInterviewRoutines()">Poproś AI o inną propozycję</button>
 
       </div>
 
@@ -1690,7 +1744,7 @@
 
         <button class="btn btn-primary" type="button" onclick="saveSettings()">Zapisz ustawienia</button>
 
-        <button class="btn" type="button" onclick="openOnboardingScreen()">Edytuj konfigurację początkową</button>
+        <button class="btn" type="button" onclick="openOnboardingScreen()">Edytuj konfigurację i wywiad</button>
 
         <button class="btn btn-danger" type="button" onclick="handleLogout()">Wyloguj się</button>
 
@@ -1753,8 +1807,6 @@
   const DAY_NAMES = { 1:'Pn', 2:'Wt', 3:'Śr', 4:'Cz', 5:'Pt', 6:'Sb', 0:'Nd' };
 
 
-
-  // Po 6 propozycji dla każdej kategorii rutyn
 
   const ROUTINE_CATALOG = {
 
@@ -1861,6 +1913,22 @@
   let cachedAppSettings = null;
 
   let triageState = { title: '', questions: '', deadline: null };
+
+
+
+  // Stan wywiadu osobowościowego (10–30 pytań)
+
+  let interviewState = {
+
+    questions: [],
+
+    answers: [],
+
+    index: 0,
+
+    profileSummary: ''
+
+  };
 
 
 
@@ -1972,7 +2040,7 @@
 
 
 
-  // --- POWIADOMIENIA NA TELEFON ---
+  // --- POWIADOMIENIA ---
 
   function updateNotifStatusUI() {
 
@@ -1986,9 +2054,7 @@
 
       statusEl.textContent = 'Twoja przeglądarka nie obsługuje powiadomień.';
 
-      btnEl.disabled = true;
-
-      return;
+      btnEl.disabled = true; return;
 
     }
 
@@ -1996,25 +2062,19 @@
 
       statusEl.textContent = 'Aktywne — dostaniesz przypomnienia o deadline’ach, rutynach i dzienniku.';
 
-      btnEl.textContent = 'Włączone';
-
-      btnEl.disabled = true;
+      btnEl.textContent = 'Włączone'; btnEl.disabled = true;
 
     } else if (Notification.permission === 'denied') {
 
       statusEl.textContent = 'Zablokowane w ustawieniach telefonu/przeglądarki.';
 
-      btnEl.textContent = 'Zablokowane';
-
-      btnEl.disabled = true;
+      btnEl.textContent = 'Zablokowane'; btnEl.disabled = true;
 
     } else {
 
       statusEl.textContent = 'Kliknij „Włącz”, aby otrzymywać powiadomienia na telefon.';
 
-      btnEl.textContent = 'Włącz';
-
-      btnEl.disabled = false;
+      btnEl.textContent = 'Włącz'; btnEl.disabled = false;
 
     }
 
@@ -2036,11 +2096,7 @@
 
       startNotificationWatcher();
 
-    } else {
-
-      toast('Nie udzielono zgody na powiadomienia.');
-
-    }
+    } else toast('Nie udzielono zgody na powiadomienia.');
 
   }
 
@@ -2054,17 +2110,7 @@
 
         const reg = await navigator.serviceWorker.ready;
 
-        await reg.showNotification(title, {
-
-          body,
-
-          icon: 'icon-192.png',
-
-          badge: 'icon-192.png',
-
-          vibrate: [120, 60, 120]
-
-        });
+        await reg.showNotification(title, { body, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [120, 60, 120] });
 
         return;
 
@@ -2078,11 +2124,7 @@
 
   function sendTestNotification() {
 
-    if (!('Notification' in window) || Notification.permission !== 'granted') {
-
-      return toast('Najpierw włącz powiadomienia przyciskiem powyżej.');
-
-    }
+    if (!('Notification' in window) || Notification.permission !== 'granted') return toast('Najpierw włącz powiadomienia.');
 
     showDeviceNotification('NeuroApp · Test', 'To jest testowe powiadomienie na Twój telefon.');
 
@@ -2090,13 +2132,7 @@
 
   }
 
-  function markNotifSent(key) {
-
-    sentNotifications[key] = true;
-
-    localStorage.setItem('neuro_sent_notifs', JSON.stringify(sentNotifications));
-
-  }
+  function markNotifSent(key) { sentNotifications[key] = true; localStorage.setItem('neuro_sent_notifs', JSON.stringify(sentNotifications)); }
 
   function startNotificationWatcher() {
 
@@ -2112,29 +2148,17 @@
 
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
-    const today = todayISO();
-
-    const hhmm = currentTimeHHMM();
-
-
-
-    // 1. Przypomnienie o wieczornym dzienniku
+    const today = todayISO(), hhmm = currentTimeHHMM();
 
     const jTime = (document.getElementById('set-journal-time')?.value || '21:30').slice(0,5);
 
-    const jKey = `journal_${today}_${jTime}`;
+    if (hhmm === jTime && !sentNotifications[`journal_${today}_${jTime}`]) {
 
-    if (hhmm === jTime && !sentNotifications[jKey]) {
-
-      markNotifSent(jKey);
+      markNotifSent(`journal_${today}_${jTime}`);
 
       showDeviceNotification('NeuroApp · Wieczorny dziennik', 'Czas na 3 krótkie pytania na koniec dnia.');
 
     }
-
-
-
-    // 2. Przypomnienia o rutynach
 
     routinesCache.forEach(r => {
 
@@ -2146,9 +2170,7 @@
 
       if (hhmm === rTime && !sentNotifications[rKey]) {
 
-        const taskDone = tasksCache.some(t => t.routine_id === r.id && t.status === 'done');
-
-        if (!taskDone) {
+        if (!tasksCache.some(t => t.routine_id === r.id && t.status === 'done')) {
 
           markNotifSent(rKey);
 
@@ -2160,19 +2182,13 @@
 
     });
 
-
-
-    // 3. Przypomnienia o deadline'ach zadań
-
     tasksCache.forEach(t => {
 
       if (t.status === 'done' || t.status === 'deferred_intentional') return;
 
       const dl = taskDeadlines[t.id];
 
-      if (!dl || dl.mode === 'none') return;
-
-      if (dl.mode === 'datetime' && dl.date === today && dl.time === hhmm) {
+      if (dl && dl.mode === 'datetime' && dl.date === today && dl.time === hhmm) {
 
         const key = `task_${t.id}_${today}_${hhmm}`;
 
@@ -2192,7 +2208,7 @@
 
 
 
-  // --- DEADLINE DLA ZADAŃ ---
+  // --- DEADLINE ---
 
   function toggleDeadlineInputs() {
 
@@ -2204,33 +2220,11 @@
 
     const timeInput = document.getElementById('new-task-deadline-time');
 
-    if (mode === 'none') {
+    if (mode === 'none') { wrap.classList.add('hidden'); dateInput.value = ''; timeInput.value = ''; }
 
-      wrap.classList.add('hidden');
+    else if (mode === 'date') { wrap.classList.remove('hidden'); if (!dateInput.value) dateInput.value = currentDate; timeInput.classList.add('hidden'); timeInput.value = ''; }
 
-      dateInput.value = '';
-
-      timeInput.value = '';
-
-    } else if (mode === 'date') {
-
-      wrap.classList.remove('hidden');
-
-      if (!dateInput.value) dateInput.value = currentDate;
-
-      timeInput.classList.add('hidden');
-
-      timeInput.value = '';
-
-    } else {
-
-      wrap.classList.remove('hidden');
-
-      if (!dateInput.value) dateInput.value = currentDate;
-
-      timeInput.classList.remove('hidden');
-
-    }
+    else { wrap.classList.remove('hidden'); if (!dateInput.value) dateInput.value = currentDate; timeInput.classList.remove('hidden'); }
 
   }
 
@@ -2266,9 +2260,7 @@
 
     if (!taskId) return;
 
-    if (!dl || dl.mode === 'none') delete taskDeadlines[taskId];
-
-    else taskDeadlines[taskId] = dl;
+    if (!dl || dl.mode === 'none') delete taskDeadlines[taskId]; else taskDeadlines[taskId] = dl;
 
     localStorage.setItem('neuro_task_deadlines', JSON.stringify(taskDeadlines));
 
@@ -2276,17 +2268,13 @@
 
   function formatDeadlineBadge(taskId, isDone) {
 
-    const dl = taskDeadlines[taskId];
-
-    if (!dl || dl.mode === 'none') return '';
+    const dl = taskDeadlines[taskId]; if (!dl || dl.mode === 'none') return '';
 
     const today = todayISO();
 
     const isOverdue = !isDone && (dl.date < today || (dl.date === today && dl.mode === 'datetime' && dl.time && dl.time < currentTimeHHMM()));
 
-    const label = dl.mode === 'datetime' ? `${dl.date} · ${dl.time}` : `Do ${dl.date}`;
-
-    return `<span class="badge ${isOverdue ? 'badge-danger' : 'badge-accent'}">${escapeHtml(label)}</span>`;
+    return `<span class="badge ${isOverdue ? 'badge-danger' : 'badge-accent'}">${escapeHtml(dl.mode === 'datetime' ? `${dl.date} · ${dl.time}` : `Do ${dl.date}`)}</span>`;
 
   }
 
@@ -2306,11 +2294,7 @@
 
   function renderUnreadDots() {
 
-    ['priority','other','routine'].forEach(b => {
-
-      const el = document.getElementById(`dot-${b}`); if (el) el.classList.toggle('hidden', !unreadBuckets[b]);
-
-    });
+    ['priority','other','routine'].forEach(b => { const el = document.getElementById(`dot-${b}`); if (el) el.classList.toggle('hidden', !unreadBuckets[b]); });
 
     const navDot = document.getElementById('nav-dot-tasks');
 
@@ -2348,15 +2332,9 @@
 
     }
 
-    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') throw new Error('Brak dostępu do biblioteki Supabase.');
 
-      throw new Error('Brak dostępu do biblioteki Supabase.');
-
-    }
-
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    return sb;
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); return sb;
 
   }
 
@@ -2410,23 +2388,17 @@
 
   }
 
-
-
   async function saveGeminiGate() {
 
     const key = document.getElementById('gate-gemini-key').value.trim();
 
     const model = document.getElementById('gate-gemini-model').value.trim() || DEFAULT_GEMINI_MODEL;
 
-    if (!key) { document.getElementById('gate-gemini-err').textContent = 'Klucz API jest obowiązkowy — wpisz go, aby przejść dalej.'; return; }
+    if (!key) { document.getElementById('gate-gemini-err').textContent = 'Klucz API jest obowiązkowy.'; return; }
 
-    localStorage.setItem('neuro_gemini_key', key);
+    localStorage.setItem('neuro_gemini_key', key); localStorage.setItem('neuro_gemini_model', model);
 
-    localStorage.setItem('neuro_gemini_model', model);
-
-    document.getElementById('set-gemini-key').value = key;
-
-    document.getElementById('set-gemini-model').value = model;
+    document.getElementById('set-gemini-key').value = key; document.getElementById('set-gemini-model').value = model;
 
     document.getElementById('gemini-gate-screen').classList.add('hidden');
 
@@ -2468,8 +2440,6 @@
 
   }
 
-
-
   async function handleLogin() {
 
     const btn = document.getElementById('login-btn');
@@ -2499,8 +2469,6 @@
     finally { if (btn) btn.disabled = false; }
 
   }
-
-
 
   async function handleLogout() {
 
@@ -2554,6 +2522,8 @@
 
     document.getElementById('onboarding-screen').classList.remove('hidden');
 
+    backToOnboardingStage1();
+
     if (cachedAppSettings) {
 
       if (cachedAppSettings.goal_30d) document.getElementById('ob-goal').value = cachedAppSettings.goal_30d;
@@ -2567,6 +2537,328 @@
     }
 
   }
+
+  function backToOnboardingStage1() {
+
+    document.getElementById('ob-stage-badge').textContent = 'Etap 1 / 2 · Podstawy';
+
+    document.getElementById('ob-stage-1').classList.remove('hidden');
+
+    document.getElementById('ob-stage-2').classList.add('hidden');
+
+    document.getElementById('ob-result').classList.add('hidden');
+
+  }
+
+
+
+  // --- WYWIAD OSOBOWOŚCIOWY (10–30 PYTAŃ) ---
+
+  async function startPersonalityInterview() {
+
+    const goal = document.getElementById('ob-goal').value.trim();
+
+    const peak = document.getElementById('ob-peak').value.trim();
+
+    const low = document.getElementById('ob-low').value.trim();
+
+    const drop = document.getElementById('ob-drop').value.trim();
+
+    if (!goal) return toast('Wpisz najpierw swój cel na 30 dni.');
+
+
+
+    const btn = document.getElementById('ob-start-interview-btn');
+
+    btn.disabled = true;
+
+    try {
+
+      toast('Przygotowuję spersonalizowany wywiad...');
+
+      const prompt = `Jesteś uważnym, konkretnym psychologiem nawyków i projektantem systemów osobistych (dla osób z chaosem w głowie i przeciążeniem).
+
+Użytkownik podał wstępne odpowiedzi:
+
+- Cel na 30 dni: ${goal}
+
+- Szczyt energii: ${peak || 'nie podano'}
+
+- Spadek energii: ${low || 'nie podano'}
+
+- Co przerywa rutyny: ${drop || 'nie podano'}
+
+
+
+Ułóż pogłębiony, spersonalizowany WYWIAD OSOBOWOŚCIOWY składający się z **między 12 a 18 pytań** (zawsze min 10, max 30 — dopasuj liczbę do złożoności celu).
+
+Pytania mają dokładnie zbadać:
+
+1. Co dokładnie użytkownik chce osiągnąć na bazie powyższego celu i czy nie bierze sobie zbyt dużo na raz.
+
+2. Jakie obszary są dla niego NAPRAWDĘ ważne, a jakich NIE CHCE (np. czy zależy mu na zmianach fizycznych/aktywności/emocjonalnych — żeby później NIE proponować mu ich sztampowo, jeśli ich nie potrzebuje).
+
+3. Jego styl osobowości, reakcję na presję, strukturę dnia, bodźce, prokrastynację i realne ograniczenia.
+
+
+
+Zwróć WYŁĄCZNIE poprawny JSON w formacie:
+
+{"questions":[{"category":"Cel i tempo","q":"..."},{"category":"Obszary","q":"..."}]}`;
+
+      const raw = await callGemini(prompt, null, 'image/jpeg', true);
+
+      const parsed = JSON.parse(raw);
+
+      let qs = Array.isArray(parsed.questions) ? parsed.questions : [];
+
+      if (qs.length < 10) {
+
+        qs = qs.concat([
+
+          { category: 'Obszary', q: 'Czy zależy Ci obecnie na rutynach fizycznych (ruch, sport), czy wolałabyś je całkowicie pominąć?' },
+
+          { category: 'Obszary', q: 'Czy chcesz uwzględniać rutyny emocjonalne / wyciszające, czy skupić się wyłącznie na konkretnych zadaniach i domu?' },
+
+          { category: 'Tempo', q: 'Patrząc uczciwie na swój obecny tydzień — czy Twój cel na 30 dni nie jest zbyt ambitny na start?' }
+
+        ]);
+
+      }
+
+      if (qs.length > 30) qs = qs.slice(0, 30);
+
+
+
+      interviewState = {
+
+        questions: qs,
+
+        answers: new Array(qs.length).fill(''),
+
+        index: 0,
+
+        profileSummary: ''
+
+      };
+
+
+
+      document.getElementById('ob-stage-badge').textContent = 'Etap 2 / 2 · Wywiad osobowościowy';
+
+      document.getElementById('ob-stage-1').classList.add('hidden');
+
+      document.getElementById('ob-stage-2').classList.remove('hidden');
+
+      document.getElementById('ob-result').classList.add('hidden');
+
+      renderInterviewQuestion();
+
+    } catch (e) {
+
+      toast(e.message);
+
+    } finally {
+
+      btn.disabled = false;
+
+    }
+
+  }
+
+
+
+  function renderInterviewQuestion() {
+
+    const total = interviewState.questions.length;
+
+    const idx = interviewState.index;
+
+    const item = interviewState.questions[idx];
+
+    document.getElementById('ob-q-counter').textContent = `Pytanie ${idx + 1} / ${total}`;
+
+    document.getElementById('ob-q-category').textContent = item.category || 'Profil';
+
+    document.getElementById('ob-q-text').textContent = item.q;
+
+    document.getElementById('ob-q-answer').value = interviewState.answers[idx] || '';
+
+    document.getElementById('ob-interview-fill').style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+    document.getElementById('ob-q-prev-btn').disabled = idx === 0;
+
+    document.getElementById('ob-q-next-btn').textContent = (idx === total - 1) ? 'Zakończ wywiad i dopasuj rutyny' : 'Dalej';
+
+    document.getElementById('ob-q-answer').focus();
+
+  }
+
+
+
+  function interviewPrev() {
+
+    interviewState.answers[interviewState.index] = document.getElementById('ob-q-answer').value.trim();
+
+    if (interviewState.index > 0) {
+
+      interviewState.index -= 1;
+
+      renderInterviewQuestion();
+
+    }
+
+  }
+
+
+
+  async function interviewNext() {
+
+    const val = document.getElementById('ob-q-answer').value.trim();
+
+    interviewState.answers[interviewState.index] = val;
+
+    if (interviewState.index < interviewState.questions.length - 1) {
+
+      interviewState.index += 1;
+
+      renderInterviewQuestion();
+
+    } else {
+
+      await finishInterviewAndGenerateRoutines();
+
+    }
+
+  }
+
+
+
+  async function finishInterviewAndGenerateRoutines() {
+
+    const qaText = interviewState.questions.map((q, i) => `P${i+1} (${q.category}): ${q.q}\nO${i+1}: ${interviewState.answers[i] || '(pominięto)'}`).join('\n\n');
+
+    const goal = document.getElementById('ob-goal').value.trim();
+
+    try {
+
+      toast('Analizuję Twój profil i dobieram rutyny...');
+
+      const prompt = `Na podstawie wstępnego celu i pełnego wywiadu osobowościowego zbuduj spersonalizowany profil oraz propozycję rutyn startowych.
+
+
+
+Cel wstępny: ${goal}
+
+Szczyt energii: ${document.getElementById('ob-peak').value.trim()}
+
+Spadek energii: ${document.getElementById('ob-low').value.trim()}
+
+Powody przerywania rutyn: ${document.getElementById('ob-drop').value.trim()}
+
+
+
+WYWIAD:
+
+${qaText}
+
+
+
+WAŻNE ZASADY:
+
+- Zero sztampy! Jeśli użytkownik napisał, że NIE zależy mu na zmianie fizycznej / aktywności / emocjonalnej, NIE proponuj ŻADNYCH rutyn z tych obszarów.
+
+- Sam zdecyduj, ile rutyn zaproponować (nie przytłaczaj użytkownika, dostosuj do jego zasobów).
+
+- W "profile_summary" napisz krótko (3–4 zdania), jak rozumiesz jego osobowość, czy jego cel nie jest zbyt duży na raz i jak aplikacja powinna mu pomagać.
+
+
+
+Zwróć WYŁĄCZNIE poprawny JSON:
+
+{"profile_summary":"...","routines":[{"title":"...","base_version":"...","floor_version":"wersja 5 min..."}]}`;
+
+      const raw = await callGemini(prompt, null, 'image/jpeg', true);
+
+      const parsed = JSON.parse(raw);
+
+      interviewState.profileSummary = parsed.profile_summary || '';
+
+      suggestedOnboardingRoutines = Array.isArray(parsed.routines) ? parsed.routines : [];
+
+
+
+      localStorage.setItem('neuro_personality_profile', interviewState.profileSummary);
+
+      localStorage.setItem('neuro_personality_qa', qaText);
+
+
+
+      document.getElementById('ob-stage-2').classList.add('hidden');
+
+      document.getElementById('ob-profile-summary').textContent = interviewState.profileSummary || 'Profil zapisany.';
+
+      document.getElementById('ob-preview').textContent = suggestedOnboardingRoutines.length
+
+        ? suggestedOnboardingRoutines.map((r,i) => `${i+1}. ${r.title}\n   Baza: ${r.base_version}\n   Min: ${r.floor_version}`).join('\n\n')
+
+        : 'AI nie narzuciło żadnych rutyn startowych — możesz dodać własne później.';
+
+      document.getElementById('ob-result').classList.remove('hidden');
+
+    } catch (e) {
+
+      toast(e.message);
+
+    }
+
+  }
+
+  async function regenerateInterviewRoutines() {
+
+    await finishInterviewAndGenerateRoutines();
+
+  }
+
+
+
+  async function saveOnboardingRoutines() {
+
+    for (const r of suggestedOnboardingRoutines) {
+
+      await sb.from('routines').insert({ title: r.title, base_version: r.base_version, floor_version: r.floor_version, schedule_type: 'daily', schedule_days: [], active: true });
+
+    }
+
+    const goal = document.getElementById('ob-goal').value.trim();
+
+    const payload = {
+
+      onboarding_completed: true, goal_30d: goal,
+
+      peak_energy_window: document.getElementById('ob-peak').value.trim(),
+
+      low_energy_window: document.getElementById('ob-low').value.trim(),
+
+      main_drop_reasons: document.getElementById('ob-drop').value.trim()
+
+    };
+
+    await sb.from('app_settings').update(payload).eq('id', 1);
+
+    cachedAppSettings = { ...(cachedAppSettings || {}), ...payload };
+
+    localStorage.setItem('neuro_onboarding_done', '1');
+
+    localStorage.setItem('neuro_config_date', todayISO());
+
+    if (goal && !milestones.length) { milestones.push({ id: String(Date.now()), title: goal, done: false }); saveMilestones(); }
+
+    openWelcomeScreen();
+
+  }
+
+
 
   function openWelcomeScreen() {
 
@@ -2736,6 +3028,8 @@
 
     const goal = cachedAppSettings?.goal_30d || 'brak zapisanego celu';
 
+    const profile = localStorage.getItem('neuro_personality_profile') || '';
+
     const rText = routinesCache.map(r => `${r.title} (przerwa: ${r.missed_streak} dni)`).join(', ');
 
     const mText = milestones.map(m => `${m.done ? '[OK]' : '[ ]'} ${m.title}`).join('; ');
@@ -2748,6 +3042,8 @@
 
         `Przeprowadzasz cykliczne 30-dniowe podsumowanie postępów w aplikacji NeuroApp.
 
+Profil osobowościowy: ${profile || 'brak'}
+
 Cel początkowy: "${goal}"
 
 Rutyny: ${rText || 'brak'}
@@ -2756,7 +3052,7 @@ Kamienie milowe: ${mText || 'brak'}
 
 Wpisy z dziennika: ${JSON.stringify((entries || []).slice(-30))}
 
-Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszyłaś do przodu, 2) co nie idzie, 3) czy trzeba coś zmienić, 4) jeśli widać postęp, zaproponuj 1–2 nowe kamienie milowe.`
+Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszyłaś do przodu, 2) co nie idzie, 3) czy trzeba coś zmienić, 4) jeśli widać postęp, zaproponuj 1–2 nowe kamienie milowe (zgodne z profilem — bez sztampy).`
 
       );
 
@@ -2873,72 +3169,6 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
     ['priority','other','routine'].forEach(b => document.getElementById(`btile-${b}`).classList.toggle('active', b === bucket));
 
     clearBucketUnread(bucket); renderTasks();
-
-  }
-
-
-
-  async function runOnboardingAI() {
-
-    const goal = document.getElementById('ob-goal').value.trim();
-
-    if (!goal) return toast('Wpisz swój cel na 30 dni.');
-
-    try {
-
-      toast('Dobieram rutyny...');
-
-      const raw = await callGemini(
-
-        `Cel: ${goal}\nSzczyt energii: ${document.getElementById('ob-peak').value.trim()}\nSpadek: ${document.getElementById('ob-low').value.trim()}\nPowody przerw: ${document.getElementById('ob-drop').value.trim()}\nSam zdecyduj, ile rutyn zaproponować, żeby wspierały cel i nie przytłaczały. Zwróć WYŁĄCZNIE JSON: {"routines":[{"title":"...","base_version":"...","floor_version":"wersja 5 min..."}]}`,
-
-        null, 'image/jpeg', true
-
-      );
-
-      suggestedOnboardingRoutines = (JSON.parse(raw).routines) || [];
-
-      document.getElementById('ob-preview').textContent = suggestedOnboardingRoutines.map((r,i) => `${i+1}. ${r.title}\n   Baza: ${r.base_version}\n   Min: ${r.floor_version}`).join('\n\n');
-
-      document.getElementById('ob-result').classList.remove('hidden');
-
-    } catch (e) { toast(e.message); }
-
-  }
-
-  async function saveOnboardingRoutines() {
-
-    for (const r of suggestedOnboardingRoutines) {
-
-      await sb.from('routines').insert({ title: r.title, base_version: r.base_version, floor_version: r.floor_version, schedule_type: 'daily', schedule_days: [], active: true });
-
-    }
-
-    const goal = document.getElementById('ob-goal').value.trim();
-
-    const payload = {
-
-      onboarding_completed: true, goal_30d: goal,
-
-      peak_energy_window: document.getElementById('ob-peak').value.trim(),
-
-      low_energy_window: document.getElementById('ob-low').value.trim(),
-
-      main_drop_reasons: document.getElementById('ob-drop').value.trim()
-
-    };
-
-    await sb.from('app_settings').update(payload).eq('id', 1);
-
-    cachedAppSettings = { ...(cachedAppSettings || {}), ...payload };
-
-    localStorage.setItem('neuro_onboarding_done', '1');
-
-    localStorage.setItem('neuro_config_date', todayISO());
-
-    if (goal && !milestones.length) { milestones.push({ id: String(Date.now()), title: goal, done: false }); saveMilestones(); }
-
-    openWelcomeScreen();
 
   }
 
@@ -3260,15 +3490,7 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
   async function restoreTask(id) { await sb.from('tasks').update({ status: 'todo', deferred_reason: null }).eq('id', id); await loadTasksForDate(); }
 
-  async function deleteTask(id) {
-
-    saveTaskDeadline(id, { mode: 'none' });
-
-    await sb.from('tasks').delete().eq('id', id);
-
-    await loadTasksForDate();
-
-  }
+  async function deleteTask(id) { saveTaskDeadline(id, { mode: 'none' }); await sb.from('tasks').delete().eq('id', id); await loadTasksForDate(); }
 
   async function splitTaskAI(id) {
 
@@ -3360,7 +3582,9 @@ Napisz konkretne, spokojne podsumowanie: 1) co już osiągnięto i gdzie ruszył
 
     try {
 
-      const ai = await callGemini(`Wpis z dziennika:\n1. Udało się: ${q1}\n2. Nie udało się: ${q2}\n3. Stan dnia: ${q3}\nNapisz krótkie podsumowanie i 1 konkretną poradę.`);
+      const profile = localStorage.getItem('neuro_personality_profile') || '';
+
+      const ai = await callGemini(`Profil: ${profile || 'brak'}\nWpis z dziennika:\n1. Udało się: ${q1}\n2. Nie udało się: ${q2}\n3. Stan dnia: ${q3}\nNapisz krótkie podsumowanie i 1 konkretną poradę dopasowaną do profilu.`);
 
       await sb.from('journal_entries').upsert({ entry_date: todayISO(), q_done: q1, q_missed_reasons: q2, q_day_state: q3, ai_summary: ai, updated_at: new Date().toISOString() }, { onConflict: 'entry_date' });
 
