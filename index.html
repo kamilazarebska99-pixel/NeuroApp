@@ -8,7 +8,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#141619" />
 
   <title>NeuroApp</title>
 
@@ -20,55 +20,67 @@
 
     :root {
 
-      --bg: #0f1115;
+      /* Łagodna, matowa, ciemna paleta — mniej męcząca dla oczu */
 
-      --bg-grad: radial-gradient(circle at 12% 0%, rgba(143,185,150,0.12), transparent 42%),
+      --bg: #141619;
 
-                 radial-gradient(circle at 92% 18%, rgba(224,164,88,0.09), transparent 38%),
+      --surface: #1c1f24;
 
-                 #0f1115;
+      --surface-2: #242830;
 
-      --surface: rgba(24, 28, 36, 0.88);
+      --surface-hover: #2a2f38;
 
-      --surface-solid: #181c24;
+      --text: #e2e5e9;
 
-      --surface-2: rgba(33, 39, 51, 0.92);
+      --text-soft: #b6bcc6;
 
-      --text: #f1f4f8;
+      --muted: #8b929e;
 
-      --muted: #98a2b3;
+      --accent: #7da38a;
 
-      --accent: #8fb996;
+      --accent-hover: #8cb299;
 
-      --accent-soft: rgba(143,185,150,0.16);
+      --accent-soft: rgba(125, 163, 138, 0.14);
 
-      --amber: #e0a458;
+      --amber: #cfa065;
 
-      --amber-soft: rgba(224,164,88,0.16);
+      --amber-soft: rgba(207, 160, 101, 0.14);
 
-      --danger: #e07a7a;
+      --danger: #c97373;
 
-      --danger-soft: rgba(224,122,122,0.16);
+      --danger-soft: rgba(201, 115, 115, 0.14);
 
-      --border: rgba(255,255,255,0.08);
+      --border: #2c313a;
 
-      --border-strong: rgba(255,255,255,0.14);
+      --border-light: #353b46;
 
-      --radius: 18px;
+      --radius: 16px;
 
-      --radius-sm: 12px;
-
-      --shadow: 0 10px 30px rgba(0,0,0,0.32);
+      --radius-sm: 11px;
 
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+
+    * {
+
+      box-sizing: border-box;
+
+      margin: 0;
+
+      padding: 0;
+
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+
+      -webkit-tap-highlight-color: transparent;
+
+    }
+
+
 
     body {
 
-      background: var(--bg-grad);
-
-      background-attachment: fixed;
+      background: var(--bg);
 
       color: var(--text);
 
@@ -76,115 +88,177 @@
 
       padding-bottom: 92px;
 
-      line-height: 1.45;
+      line-height: 1.5;
+
+      font-size: 15px;
 
     }
+
+
 
     button, input, textarea, select { font: inherit; color: inherit; }
 
     .hidden { display: none !important; }
 
-    .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
 
-    h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
 
-    h2 { font-size: 1.08rem; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
 
-    h3 { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 18px 0 8px; }
+    h1 { font-size: 1.38rem; font-weight: 600; letter-spacing: -0.015em; color: var(--text); }
+
+    h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+
+    h3 { font-size: 0.76rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 20px 0 8px; }
 
     .muted { color: var(--muted); font-size: 0.87rem; }
 
+    .soft { color: var(--text-soft); font-size: 0.92rem; }
 
+
+
+    /* Karty — płaskie, czytelne, bez rozpraszających cieni */
 
     .card {
 
       background: var(--surface);
 
-      backdrop-filter: blur(14px);
-
-      -webkit-backdrop-filter: blur(14px);
-
       border: 1px solid var(--border);
 
       border-radius: var(--radius);
 
-      padding: 16px;
+      padding: 18px;
 
       margin-bottom: 12px;
 
-      box-shadow: var(--shadow);
+    }
+
+    .card-accent {
+
+      background: #1b221e;
+
+      border-color: rgba(125, 163, 138, 0.35);
 
     }
 
-    .row { display: flex; gap: 8px; align-items: center; }
+    .card-amber {
 
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      background: #231f1a;
 
-    .col { display: flex; flex-direction: column; gap: 10px; }
+      border-color: rgba(207, 160, 101, 0.35);
+
+    }
 
 
+
+    .row { display: flex; gap: 10px; align-items: center; }
+
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    .col { display: flex; flex-direction: column; gap: 11px; }
+
+
+
+    /* Przyciski */
 
     .btn {
 
       background: var(--surface-2);
 
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-light);
 
       border-radius: var(--radius-sm);
 
-      padding: 10px 14px;
+      padding: 11px 15px;
 
       cursor: pointer;
 
       font-weight: 500;
 
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      font-size: 0.92rem;
+
+      transition: background 0.14s ease, transform 0.1s ease;
 
     }
 
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:hover { background: var(--surface-hover); }
 
-    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn:active { transform: scale(0.98); }
+
+
 
     .btn-primary {
 
-      background: linear-gradient(135deg, #9ac4a1, #7aa682);
+      background: var(--accent);
 
-      color: #0d140f;
+      color: #111813;
 
       border-color: transparent;
 
-      font-weight: 700;
-
-      box-shadow: 0 6px 18px rgba(143,185,150,0.22);
+      font-weight: 600;
 
     }
 
-    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(224,164,88,0.38); font-weight: 600; }
-
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(224,122,122,0.35); }
-
-    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 10px; }
-
-    .btn-icon { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; }
+    .btn-primary:hover { background: var(--accent-hover); }
 
 
+
+    .btn-amber {
+
+      background: var(--amber-soft);
+
+      color: var(--amber);
+
+      border-color: rgba(207, 160, 101, 0.32);
+
+    }
+
+    .btn-danger {
+
+      background: var(--danger-soft);
+
+      color: var(--danger);
+
+      border-color: rgba(201, 115, 115, 0.32);
+
+    }
+
+    .btn-ghost {
+
+      background: transparent;
+
+      border-color: transparent;
+
+      color: var(--muted);
+
+    }
+
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 9px; }
+
+    .btn-icon { width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border-radius: 10px; }
+
+
+
+    /* Pola formularza */
 
     input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], input[type="number"], textarea, select {
 
       width: 100%;
 
-      background: rgba(10,12,16,0.55);
+      background: var(--bg);
 
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-light);
 
       border-radius: var(--radius-sm);
 
       padding: 11px 13px;
 
+      color: var(--text);
+
       outline: none;
 
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.14s ease;
 
     }
 
@@ -192,13 +266,15 @@
 
       border-color: var(--accent);
 
-      box-shadow: 0 0 0 3px rgba(143,185,150,0.16);
-
     }
 
-    textarea { resize: vertical; min-height: 78px; }
+    textarea { resize: vertical; min-height: 82px; }
+
+    label.field-label { display: block; font-size: 0.85rem; color: var(--text-soft); margin-bottom: -4px; font-weight: 500; }
 
 
+
+    /* Etykiety */
 
     .badge {
 
@@ -206,19 +282,21 @@
 
       font-size: 0.72rem; font-weight: 600;
 
-      padding: 3px 8px; border-radius: 999px;
+      padding: 3px 9px; border-radius: 999px;
 
-      background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--border);
 
     }
 
-    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(224,164,88,0.35); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(207, 160, 101, 0.3); }
 
-    .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(224,122,122,0.35); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(201, 115, 115, 0.3); }
 
-    .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(143,185,150,0.35); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(125, 163, 138, 0.3); }
 
 
+
+    /* Segmented control / Kafelki w Checklistach — bardzo intuicyjne */
 
     .bucket-grid {
 
@@ -226,7 +304,7 @@
 
       grid-template-columns: repeat(3, 1fr);
 
-      gap: 10px;
+      gap: 8px;
 
       margin-bottom: 14px;
 
@@ -240,9 +318,9 @@
 
       border: 1px solid var(--border);
 
-      border-radius: 16px;
+      border-radius: 14px;
 
-      padding: 14px 10px;
+      padding: 13px 8px;
 
       display: flex;
 
@@ -250,65 +328,59 @@
 
       align-items: center;
 
-      gap: 6px;
+      gap: 4px;
 
       cursor: pointer;
 
-      transition: all 0.16s ease;
-
-      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      transition: all 0.14s ease;
 
     }
 
-    .bucket-tile .tile-icon {
+    .bucket-tile:hover { background: var(--surface-2); }
 
-      width: 38px; height: 38px; border-radius: 12px;
+    .bucket-tile .tile-icon { font-size: 1.25rem; line-height: 1.2; }
 
-      background: rgba(255,255,255,0.05);
+    .bucket-tile .tile-label { font-size: 0.85rem; font-weight: 600; color: var(--text-soft); }
 
-      display: grid; place-items: center; font-size: 1.2rem;
-
-    }
-
-    .bucket-tile .tile-label { font-size: 0.82rem; font-weight: 600; }
-
-    .bucket-tile .tile-count { font-size: 0.72rem; color: var(--muted); }
+    .bucket-tile .tile-count { font-size: 0.74rem; color: var(--muted); }
 
     .bucket-tile.active {
 
       border-color: var(--accent);
 
-      background: linear-gradient(180deg, rgba(143,185,150,0.16), rgba(24,28,36,0.92));
-
-      box-shadow: 0 8px 24px rgba(143,185,150,0.16);
+      background: var(--accent-soft);
 
     }
 
-    .bucket-tile.active .tile-icon { background: var(--accent-soft); color: var(--accent); }
+    .bucket-tile.active .tile-label { color: var(--text); }
+
+    .bucket-tile.active .tile-count { color: var(--accent); font-weight: 600; }
 
 
+
+    /* Czerwona kropka powiadomienia */
 
     .notif-dot {
 
       position: absolute;
 
-      top: 9px;
+      top: 8px;
 
-      right: 10px;
+      right: 9px;
 
-      width: 10px;
+      width: 9px;
 
-      height: 10px;
+      height: 9px;
 
       border-radius: 50%;
 
-      background: #ef5350;
-
-      box-shadow: 0 0 0 3px rgba(239,83,80,0.22);
+      background: #d96b6b;
 
     }
 
 
+
+    /* Elementy listy zadań */
 
     .task-item {
 
@@ -316,57 +388,63 @@
 
       border: 1px solid var(--border);
 
-      border-radius: 15px;
+      border-radius: 14px;
 
-      padding: 13px 14px;
+      padding: 14px;
 
-      margin-bottom: 9px;
+      margin-bottom: 8px;
 
       display: flex;
 
       flex-direction: column;
 
-      gap: 9px;
-
-      transition: transform 0.12s ease, border-color 0.15s ease;
+      gap: 10px;
 
     }
 
-    .task-item.done { opacity: 0.55; }
+    .task-item.done { opacity: 0.52; }
 
     .task-item.done .task-title { text-decoration: line-through; }
 
-    .task-item.deferred { opacity: 0.72; border-style: dashed; }
+    .task-item.deferred { opacity: 0.75; border-style: dashed; }
 
     .check-btn {
 
-      width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border-strong);
+      width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--border-light);
 
-      background: rgba(255,255,255,0.02); cursor: pointer; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--bg); cursor: pointer; flex-shrink: 0; display: grid; place-items: center;
 
-      color: #0e1410; font-weight: 800; font-size: 0.88rem; transition: 0.14s;
+      color: #111813; font-weight: 800; font-size: 0.85rem; margin-top: 1px;
 
     }
 
     .check-btn.checked { background: var(--accent); border-color: var(--accent); }
 
+    .task-title { font-size: 0.96rem; color: var(--text); line-height: 1.4; }
 
+    .task-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 8px; }
+
+
+
+    /* Dni tygodnia (harmonogram rutyn) */
 
     .days-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 
     .day-chip {
 
-      padding: 8px 0; border-radius: 10px; border: 1px solid var(--border-strong);
+      padding: 9px 0; border-radius: 9px; border: 1px solid var(--border-light);
 
-      background: rgba(10,12,16,0.45); color: var(--muted); font-size: 0.78rem; font-weight: 600;
+      background: var(--bg); color: var(--muted); font-size: 0.78rem; font-weight: 600;
 
       cursor: pointer; text-align: center;
 
     }
 
-    .day-chip.active { background: var(--accent); color: #0e1410; border-color: var(--accent); }
+    .day-chip.active { background: var(--accent); color: #111813; border-color: var(--accent); }
 
 
+
+    /* Przyciski aparatu / galerii */
 
     .camera-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -374,21 +452,43 @@
 
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
 
-      padding: 16px 10px; border-radius: 14px; border: 1px dashed var(--border-strong);
+      padding: 18px 10px; border-radius: 13px; border: 1px dashed var(--border-light);
 
-      background: rgba(255,255,255,0.03); cursor: pointer; font-weight: 600; font-size: 0.86rem;
+      background: var(--bg); cursor: pointer; font-weight: 500; font-size: 0.88rem; color: var(--text-soft);
 
     }
 
-    .camera-btn:active { transform: scale(0.98); }
+    .camera-btn:hover { border-color: var(--accent); color: var(--text); }
 
 
+
+    /* Info lista na ekranie powitalnym */
+
+    .welcome-list { display: flex; flex-direction: column; gap: 10px; margin: 4px 0; }
+
+    .welcome-item {
+
+      display: flex; gap: 12px; align-items: flex-start;
+
+      padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+
+    }
+
+    .welcome-item .wi-icon { font-size: 1.25rem; line-height: 1.2; flex-shrink: 0; }
+
+    .welcome-item strong { display: block; font-size: 0.92rem; margin-bottom: 2px; color: var(--text); }
+
+    .welcome-item span { font-size: 0.84rem; color: var(--muted); }
+
+
+
+    /* Pasek górny i dolna nawigacja */
 
     .topbar {
 
       display: flex; justify-content: space-between; align-items: center;
 
-      padding: 16px 16px 8px; max-width: 680px; margin: 0 auto;
+      padding: 16px 16px 6px; max-width: 640px; margin: 0 auto;
 
     }
 
@@ -396,7 +496,7 @@
 
       position: fixed; bottom: 0; left: 0; right: 0;
 
-      background: rgba(15,17,21,0.88);
+      background: #181b20;
 
       border-top: 1px solid var(--border);
 
@@ -405,10 +505,6 @@
       padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
 
       z-index: 50;
-
-      backdrop-filter: blur(16px);
-
-      -webkit-backdrop-filter: blur(16px);
 
     }
 
@@ -420,27 +516,29 @@
 
       display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px;
 
-      cursor: pointer; border-radius: 12px; transition: 0.15s;
+      cursor: pointer; border-radius: 10px; font-weight: 500;
 
     }
 
-    nav.bottom-nav button.active { color: var(--accent); font-weight: 700; background: rgba(143,185,150,0.09); }
+    nav.bottom-nav button.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 
-    .nav-icon { font-size: 1.2rem; }
+    .nav-icon { font-size: 1.15rem; }
 
-    nav.bottom-nav .notif-dot { top: 4px; right: 24%; width: 8px; height: 8px; }
+    nav.bottom-nav .notif-dot { top: 4px; right: 26%; width: 8px; height: 8px; }
 
 
+
+    /* Reszta */
 
     .toast {
 
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
 
-      background: var(--surface-solid); border: 1px solid var(--accent); color: var(--text);
+      background: var(--surface-2); border: 1px solid var(--accent); color: var(--text);
 
       padding: 10px 16px; border-radius: 12px; z-index: 120; font-size: 0.88rem;
 
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5); max-width: 92vw;
+      max-width: 92vw;
 
     }
 
@@ -448,27 +546,35 @@
 
     .ai-box {
 
-      background: rgba(143,185,150,0.08); border: 1px solid rgba(143,185,150,0.28);
+      background: var(--bg); border: 1px solid var(--border-light); border-left: 3px solid var(--accent);
 
-      border-radius: 14px; padding: 13px; font-size: 0.92rem; white-space: pre-wrap;
+      border-radius: 11px; padding: 14px; font-size: 0.92rem; white-space: pre-wrap; color: var(--text-soft);
 
     }
 
-    .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .pill-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
 
     .pill-tabs button {
 
       padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
 
-      background: var(--surface); color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      background: var(--surface); color: var(--muted); font-size: 0.82rem; font-weight: 500; cursor: pointer;
 
     }
 
-    .pill-tabs button.active { background: var(--accent); color: #0e1410; border-color: var(--accent); }
+    .pill-tabs button.active { background: var(--accent); color: #111813; border-color: var(--accent); font-weight: 600; }
 
     .modal-backdrop {
 
-      position: fixed; inset: 0; background: rgba(0,0,0,0.58); z-index: 79; backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 79;
+
+    }
+
+    .modal-sheet {
+
+      position: fixed; left: 16px; right: 16px; bottom: 24px; max-width: 608px; margin: 0 auto; z-index: 90;
+
+      max-height: 85vh; overflow-y: auto;
 
     }
 
@@ -484,7 +590,7 @@
 
 
 
-  <!-- KROK 0 (PIERWSZY I OBOWIĄZKOWY, GDY BRAK KLUCZA API NA URZĄDZENIU) -->
+  <!-- KROK 0: OBOWIĄZKOWY KLUCZ GEMINI API -->
 
   <div id="gemini-gate-screen" class="wrap hidden" style="padding-top: 56px;">
 
@@ -494,7 +600,7 @@
 
         <span class="badge badge-amber" style="margin-bottom:8px;">Wymagane na start</span>
 
-        <h1 style="font-size:1.5rem;">Klucz API do Gemini</h1>
+        <h1>Klucz API do Gemini</h1>
 
         <p class="muted" style="margin-top:6px;">
 
@@ -504,11 +610,11 @@
 
       </div>
 
-      <label class="muted">Klucz Gemini API (AIza...)</label>
+      <label class="field-label">Klucz Gemini API (AIza...)</label>
 
       <input id="gate-gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
 
-      <label class="muted">Model Gemini</label>
+      <label class="field-label">Model Gemini</label>
 
       <input id="gate-gemini-model" type="text" value="gemini-3.5-flash-lite" />
 
@@ -522,7 +628,7 @@
 
 
 
-  <!-- LOGIN (pokazuje się dopiero po zapisaniu klucza API) -->
+  <!-- LOGIN -->
 
   <div id="login-view" class="wrap hidden" style="padding-top: 72px;">
 
@@ -532,7 +638,7 @@
 
         <span class="badge badge-accent" style="margin-bottom:8px;">Prywatna przestrzeń</span>
 
-        <h1 style="font-size:1.7rem;">NeuroApp</h1>
+        <h1 style="font-size:1.6rem;">NeuroApp</h1>
 
         <p class="muted" style="margin-top:4px;">Spokojny system nawyków, porządków i decyzji.</p>
 
@@ -552,7 +658,7 @@
 
 
 
-  <!-- ONBOARDING (po logowaniu, tylko jeśli profil nie był jeszcze skonfigurowany) -->
+  <!-- ONBOARDING (KONFIGURACJA PROFILU) -->
 
   <div id="onboarding-screen" class="wrap hidden" style="padding-top: 28px;">
 
@@ -572,31 +678,31 @@
 
       </div>
 
-      <p class="muted">Odpowiedz na 4 krótkie pytania. AI ułoży max 3 małe rutyny startowe (wersja bazowa + 5 min).</p>
+      <p class="muted">Odpowiedz na 4 krótkie pytania. Na ich podstawie AI ułoży max 3 małe rutyny startowe, a po 30 dniach sprawdzi Twoje postępy.</p>
 
 
 
       <div class="col">
 
-        <label class="muted">1. Co chcesz osiągnąć / zmienić w najbliższych 30 dniach?</label>
+        <label class="field-label">1. Co chcesz osiągnąć / zmienić w najbliższych 30 dniach?</label>
 
         <textarea id="ob-goal" placeholder="Np. odzyskać spokój rano, regularnie domykać małe rzeczy..."></textarea>
 
 
 
-        <label class="muted">2. Kiedy masz najwięcej energii?</label>
+        <label class="field-label">2. Kiedy masz najwięcej energii?</label>
 
         <input id="ob-peak" type="text" placeholder="Np. rano 8–12" />
 
 
 
-        <label class="muted">3. Kiedy spadasz z baterią?</label>
+        <label class="field-label">3. Kiedy spadasz z baterią?</label>
 
         <input id="ob-low" type="text" placeholder="Np. późne popołudnie 16–19" />
 
 
 
-        <label class="muted">4. Co najczęściej przerywa Twoje rutyny?</label>
+        <label class="field-label">4. Co najczęściej przerywa Twoje rutyny?</label>
 
         <input id="ob-drop" type="text" placeholder="Np. nuda, za duży próg, brak czasu" />
 
@@ -608,11 +714,11 @@
 
           <div id="ob-preview" class="ai-box"></div>
 
-          <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz profil i uruchom aplikację</button>
+          <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz profil i zobacz powitanie</button>
 
         </div>
 
-        <button class="btn btn-sm" type="button" style="align-self:center; margin-top:4px;" onclick="skipOnboardingForNow()">Pomiń na razie (przejdź do aplikacji)</button>
+        <button class="btn btn-ghost btn-sm" type="button" style="align-self:center;" onclick="skipOnboardingForNow()">Pomiń na razie</button>
 
       </div>
 
@@ -622,7 +728,99 @@
 
 
 
-  <!-- APP -->
+  <!-- EKRAN POWITALNY (tuż po konfiguracji) -->
+
+  <div id="welcome-screen" class="wrap hidden" style="padding-top: 32px;">
+
+    <div class="card col" style="gap: 16px; padding: 24px;">
+
+      <div>
+
+        <span class="badge badge-accent" style="margin-bottom:8px;">Wszystko gotowe</span>
+
+        <h1>Witaj w NeuroApp</h1>
+
+        <p class="soft" style="margin-top:6px;">
+
+          Ta aplikacja ma odciążyć Twoją głowę i pomagać budować nawyki bez presji. Zamiast list „wszystko albo nic”, dostajesz spokojny system dopasowany do Twojej energii.
+
+        </p>
+
+      </div>
+
+
+
+      <div class="welcome-list">
+
+        <div class="welcome-item">
+
+          <div class="wi-icon">🎯</div>
+
+          <div>
+
+            <strong>Checklisty z podziałem na Priorytety, Inne i Rutyny</strong>
+
+            <span>Wybieraj widok trzema kafelkami. W gorszy dzień przełącz rutyny na wersję minimalną (5 min).</span>
+
+          </div>
+
+        </div>
+
+        <div class="welcome-item">
+
+          <div class="wi-icon">⏱️</div>
+
+          <div>
+
+            <strong>Przypomnienia po 2 i 5 dniach</strong>
+
+            <span>Gdy rutyna lub zadanie utknie: po <strong>2 dniach</strong> zobaczysz delikatne przypomnienie (i opcję rozbicia zadania na mikro-kroki), a po <strong>5 dniach</strong> AI zaproponuje zmianę progu lub pory dnia.</span>
+
+          </div>
+
+        </div>
+
+        <div class="welcome-item">
+
+          <div class="wi-icon">✨</div>
+
+          <div>
+
+            <strong>Tryb „Chaos”, Porządki i Dziennik</strong>
+
+            <span>Wyrzuć z głowy natłok spraw, sprzątaj po jednym kroku ze zdjęciem i rób krótkie podsumowanie wieczorem.</span>
+
+          </div>
+
+        </div>
+
+        <div class="welcome-item">
+
+          <div class="wi-icon">📊</div>
+
+          <div>
+
+            <strong>Podsumowanie po 30 dniach</strong>
+
+            <span>Po miesiącu od konfiguracji AI porówna Twoje wpisy z początkowym celem, pokaże co ruszyło, co nie idzie i pomoże dopisać kolejne kamienie milowe.</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <button class="btn btn-primary" type="button" onclick="finishWelcomeAndEnter()">Zaczynamy → wejdź do aplikacji</button>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- GŁÓWNA APLIKACJA -->
 
   <div id="app-view" class="hidden">
 
@@ -650,6 +848,30 @@
 
     <main class="wrap">
 
+      <!-- BANER 30-DNIOWEGO PODSUMOWANIA (pokazuje się automatycznie po 30 dniach od konfiguracji) -->
+
+      <div id="review-30d-banner" class="card card-amber hidden">
+
+        <div class="row-between">
+
+          <div>
+
+            <span class="badge badge-amber">Minęło 30 dni</span>
+
+            <h2 style="margin-top:6px;">Czas na Twoje pierwsze podsumowanie</h2>
+
+            <p class="muted">Sprawdźmy na podstawie Twoich wpisów, co udało się osiągnąć wobec celu z konfiguracji i jakie kolejne kamienie milowe warto dodać.</p>
+
+          </div>
+
+        </div>
+
+        <button class="btn btn-primary btn-sm" style="margin-top:10px;" type="button" onclick="open30DayReviewModal()">Otwórz podsumowanie 30 dni</button>
+
+      </div>
+
+
+
       <!-- TAB 1: ZADANIA -->
 
       <section id="tab-tasks">
@@ -666,7 +888,7 @@
 
           <div class="col">
 
-            <input id="new-task-title" type="text" placeholder="Dodaj nowe zadanie..." />
+            <input id="new-task-title" type="text" placeholder="Wpisz nowe zadanie..." />
 
             <div class="row">
 
@@ -758,6 +980,8 @@
 
           <button id="jtab-weekly" type="button" onclick="switchJournalSub('weekly')">Tydzień w pigułce</button>
 
+          <button id="jtab-30d" type="button" onclick="switchJournalSub('30d')">30 dni / Cele</button>
+
           <button id="jtab-history" type="button" onclick="switchJournalSub('history')">Historia</button>
 
         </div>
@@ -778,7 +1002,7 @@
 
             <div id="jstep-1" class="col">
 
-              <label class="muted">1. Co udało się dzisiaj wykonać?</label>
+              <label class="field-label">1. Co udało się dzisiaj wykonać?</label>
 
               <textarea id="j-q1" placeholder="Nawet drobne rzeczy..."></textarea>
 
@@ -788,7 +1012,7 @@
 
             <div id="jstep-2" class="col hidden">
 
-              <label class="muted">2. Co się nie udało i jakie były przyczyny?</label>
+              <label class="field-label">2. Co się nie udało i jakie były przyczyny?</label>
 
               <textarea id="j-q2" placeholder="Bez biczowania — same fakty i przyczyny..."></textarea>
 
@@ -804,7 +1028,7 @@
 
             <div id="jstep-3" class="col hidden">
 
-              <label class="muted">3. Jaki ogólnie był dzień (obowiązki, chęci, energia)?</label>
+              <label class="field-label">3. Jaki ogólnie był dzień (obowiązki, chęci, energia)?</label>
 
               <textarea id="j-q3" placeholder="Np. mało snu, dużo bodźców, wysoka energia rano..."></textarea>
 
@@ -845,6 +1069,62 @@
           </div>
 
           <div id="weekly-list"></div>
+
+        </div>
+
+
+
+        <!-- ZAKŁADKA 30 DNI / KAMIENIE MILOWE -->
+
+        <div id="journal-30d" class="hidden">
+
+          <div class="card card-accent col">
+
+            <div class="row-between">
+
+              <h2 style="margin:0;">Twój postęp 30-dniowy</h2>
+
+              <span id="days-since-config-badge" class="badge badge-accent">Dzień 1</span>
+
+            </div>
+
+            <p class="muted" id="config-goal-display">Cel z konfiguracji: —</p>
+
+            <button class="btn btn-primary" type="button" onclick="generate30DayReview()">Wygeneruj / odśwież podsumowanie 30 dni z AI</button>
+
+          </div>
+
+
+
+          <div id="review-30d-result-wrap" class="card hidden col">
+
+            <h2>Analiza AI (co poszło, a co nie idzie)</h2>
+
+            <div id="review-30d-text" class="ai-box"></div>
+
+            <p class="muted">Czy na podstawie tego chcesz coś zmienić w swoich rutynach lub dodać nowe kroki milowe?</p>
+
+          </div>
+
+
+
+          <div id="milestones-card" class="card col">
+
+            <h2>Kamienie milowe</h2>
+
+            <p class="muted">Dopisz kolejne etapy, które chcesz osiągnąć po zaliczeniu pierwszych celów.</p>
+
+            <div class="row">
+
+              <input id="new-milestone-input" type="text" placeholder="Nowy kamień milowy..." />
+
+              <button class="btn btn-primary" type="button" onclick="addMilestone()">Dodaj</button>
+
+            </div>
+
+            <div id="milestones-list"></div>
+
+          </div>
 
         </div>
 
@@ -970,7 +1250,7 @@
 
 
 
-      <!-- TAB 4: RUTYNY I HARMONOGRAM -->
+      <!-- TAB 4: RUTYNY -->
 
       <section id="tab-ai" class="hidden">
 
@@ -1064,7 +1344,7 @@
 
     <!-- MODAL: CHAOS -->
 
-    <div id="modal-chaos" class="card hidden" style="position:fixed; left:16px; right:16px; bottom:94px; max-width:648px; margin:0 auto; z-index:90;">
+    <div id="modal-chaos" class="card modal-sheet hidden">
 
       <div class="row-between" style="margin-bottom:8px;">
 
@@ -1090,7 +1370,7 @@
 
     <!-- MODAL: SETTINGS -->
 
-    <div id="modal-settings" class="card hidden" style="position:fixed; left:16px; right:16px; bottom:94px; max-width:648px; margin:0 auto; z-index:90;">
+    <div id="modal-settings" class="card modal-sheet hidden">
 
       <div class="row-between" style="margin-bottom:8px;">
 
@@ -1102,15 +1382,15 @@
 
       <div class="col">
 
-        <label class="muted">Klucz Gemini API (zapisywany wyłącznie lokalnie na tym urządzeniu)</label>
+        <label class="field-label">Klucz Gemini API (zapisywany lokalnie na tym urządzeniu)</label>
 
         <input id="set-gemini-key" type="password" placeholder="AIza..." />
 
-        <label class="muted">Model Gemini</label>
+        <label class="field-label">Model Gemini</label>
 
         <input id="set-gemini-model" type="text" value="gemini-3.5-flash-lite" />
 
-        <label class="muted">Godzina przypomnienia na dziennik wieczorny</label>
+        <label class="field-label">Godzina przypomnienia na dziennik wieczorny</label>
 
         <input id="set-journal-time" type="time" value="21:30" />
 
@@ -1180,6 +1460,8 @@
 
   let unreadBuckets = JSON.parse(localStorage.getItem('neuro_unread_buckets') || '{"priority":false,"other":false,"routine":false}');
 
+  let milestones = JSON.parse(localStorage.getItem('neuro_milestones') || '[]');
+
 
 
   let declutterState = {
@@ -1241,6 +1523,18 @@
     d.setDate(d.getDate() + delta);
 
     return d.toISOString().slice(0, 10);
+
+  }
+
+  function daysBetween(startIso, endIso) {
+
+    if (!startIso) return 0;
+
+    const a = new Date(startIso + 'T12:00:00');
+
+    const b = new Date(endIso + 'T12:00:00');
+
+    return Math.max(0, Math.floor((b - a) / 86400000));
 
   }
 
@@ -1442,6 +1736,8 @@
 
     document.getElementById('onboarding-screen').classList.add('hidden');
 
+    document.getElementById('welcome-screen').classList.add('hidden');
+
     document.getElementById('app-view').classList.add('hidden');
 
     document.getElementById('gemini-gate-screen').classList.remove('hidden');
@@ -1494,15 +1790,9 @@
 
       const { data: { session } } = await client.auth.getSession();
 
-      if (session) {
+      if (session) await afterAuth();
 
-        await afterAuth();
-
-      } else {
-
-        document.getElementById('login-view').classList.remove('hidden');
-
-      }
+      else document.getElementById('login-view').classList.remove('hidden');
 
     } catch (err) {
 
@@ -1522,15 +1812,9 @@
 
     if (loginBtn) loginBtn.addEventListener('click', handleLogin);
 
-
-
-    // Migracja przestarzałego modelu jeśli był zapisany w pamięci przeglądarki
-
     getActiveGeminiModel();
 
 
-
-    // 1. Najpierw obowiązkowy klucz API — jeśli go nie ma, nic innego się nie pokazuje
 
     if (!hasGeminiKey()) {
 
@@ -1541,8 +1825,6 @@
     }
 
 
-
-    // 2. Klucz jest zapisany -> pokazujemy logowanie i sprawdzamy sesję
 
     document.getElementById('login-view').classList.remove('hidden');
 
@@ -1670,6 +1952,12 @@
 
       if (dbDone) localStorage.setItem('neuro_onboarding_done', '1');
 
+      if (!localStorage.getItem('neuro_config_date')) {
+
+        localStorage.setItem('neuro_config_date', todayISO());
+
+      }
+
       await enterMainApp();
 
     } else {
@@ -1687,6 +1975,8 @@
     closeAllModals();
 
     document.getElementById('gemini-gate-screen').classList.add('hidden');
+
+    document.getElementById('welcome-screen').classList.add('hidden');
 
     document.getElementById('app-view').classList.add('hidden');
 
@@ -1708,9 +1998,39 @@
 
 
 
+  function openWelcomeScreen() {
+
+    document.getElementById('onboarding-screen').classList.add('hidden');
+
+    document.getElementById('app-view').classList.add('hidden');
+
+    document.getElementById('welcome-screen').classList.remove('hidden');
+
+  }
+
+
+
+  async function finishWelcomeAndEnter() {
+
+    localStorage.setItem('neuro_welcome_seen', '1');
+
+    document.getElementById('welcome-screen').classList.add('hidden');
+
+    await enterMainApp();
+
+  }
+
+
+
   function skipOnboardingForNow() {
 
-    enterMainApp();
+    if (!localStorage.getItem('neuro_config_date')) {
+
+      localStorage.setItem('neuro_config_date', todayISO());
+
+    }
+
+    openWelcomeScreen();
 
   }
 
@@ -1721,6 +2041,8 @@
     document.getElementById('gemini-gate-screen').classList.add('hidden');
 
     document.getElementById('onboarding-screen').classList.add('hidden');
+
+    document.getElementById('welcome-screen').classList.add('hidden');
 
     document.getElementById('app-view').classList.remove('hidden');
 
@@ -1734,9 +2056,195 @@
 
     renderUnreadDots();
 
+    check30DayBanner();
+
+    renderMilestones();
+
     loadJournalHistory();
 
     loadDeclutterHistory();
+
+  }
+
+
+
+  // --- PODSUMOWANIE 30 DNI I KAMIENIE MILOWE ---
+
+  function check30DayBanner() {
+
+    const configDate = localStorage.getItem('neuro_config_date') || todayISO();
+
+    const elapsed = daysBetween(configDate, todayISO());
+
+    document.getElementById('days-since-config-badge').textContent = `Dzień ${elapsed + 1} / 30`;
+
+    document.getElementById('config-goal-display').textContent = `Cel z konfiguracji: ${cachedAppSettings?.goal_30d || 'nie podano'}`;
+
+
+
+    const lastReviewDate = localStorage.getItem('neuro_last_30d_review');
+
+    const due = elapsed >= 30 && (!lastReviewDate || daysBetween(lastReviewDate, todayISO()) >= 30);
+
+    document.getElementById('review-30d-banner').classList.toggle('hidden', !due);
+
+  }
+
+
+
+  function open30DayReviewModal() {
+
+    switchTab('journal');
+
+    switchJournalSub('30d');
+
+    generate30DayReview();
+
+  }
+
+
+
+  async function generate30DayReview() {
+
+    const configDate = localStorage.getItem('neuro_config_date') || addDays(todayISO(), -30);
+
+    const { data: entries } = await sb.from('journal_entries').select('*').gte('entry_date', configDate).order('entry_date');
+
+    const goal = cachedAppSettings?.goal_30d || 'brak zapisanego celu';
+
+    const rText = routinesCache.map(r => `${r.title} (przerwa: ${r.missed_streak} dni)`).join(', ');
+
+    const mText = milestones.map(m => `${m.done ? '[OK]' : '[ ]'} ${m.title}`).join('; ');
+
+    try {
+
+      toast('Analizuję ostatnie 30 dni...');
+
+      const txt = await callGemini(
+
+        `Przeprowadzasz 30-dniowe podsumowanie postępów w aplikacji NeuroApp.
+
+Cel początkowy z konfiguracji: "${goal}"
+
+Aktywne rutyny: ${rText || 'brak'}
+
+Kamienie milowe: ${mText || 'brak'}
+
+Wpisy z dziennika z ostatnich 30 dni: ${JSON.stringify((entries || []).slice(-30))}
+
+
+
+Napisz konkretne, życzliwe podsumowanie (bez lania wody):
+
+1. Co już udało się osiągnąć i gdzie posunęłaś się do przodu.
+
+2. Co w ogóle nie idzie albo się zatrzymuje.
+
+3. Zapytaj konkretnie, czy trzeba coś zmienić (np. próg rutyny, porę dnia albo cel).
+
+4. Jeśli coś wyraźnie wyszło, zasugeruj 1–2 nowe kamienie milowe na kolejne 30 dni.`
+
+      );
+
+      document.getElementById('review-30d-text').textContent = txt;
+
+      document.getElementById('review-30d-result-wrap').classList.remove('hidden');
+
+      localStorage.setItem('neuro_last_30d_review', todayISO());
+
+      check30DayBanner();
+
+      toast('Podsumowanie 30 dni gotowe.');
+
+    } catch (e) { toast(e.message); }
+
+  }
+
+
+
+  function saveMilestones() {
+
+    localStorage.setItem('neuro_milestones', JSON.stringify(milestones));
+
+    renderMilestones();
+
+  }
+
+  function addMilestone() {
+
+    const input = document.getElementById('new-milestone-input');
+
+    const title = input.value.trim();
+
+    if (!title) return;
+
+    milestones.push({ id: String(Date.now()), title, done: false });
+
+    input.value = '';
+
+    saveMilestones();
+
+    toast('Dodano kamień milowy.');
+
+  }
+
+  function toggleMilestone(id) {
+
+    const m = milestones.find(x => x.id === id);
+
+    if (!m) return;
+
+    m.done = !m.done;
+
+    saveMilestones();
+
+    if (m.done) {
+
+      toast('Brawo! Osiągnęłaś kamień milowy — może dopiszesz kolejny?');
+
+    }
+
+  }
+
+  function deleteMilestone(id) {
+
+    milestones = milestones.filter(x => x.id !== id);
+
+    saveMilestones();
+
+  }
+
+  function renderMilestones() {
+
+    const el = document.getElementById('milestones-list');
+
+    if (!el) return;
+
+    if (!milestones.length) {
+
+      el.innerHTML = '<p class="muted" style="margin-top:4px;">Brak zapisanych kamieni milowych. Wpisz swój pierwszy krok powyżej.</p>';
+
+      return;
+
+    }
+
+    el.innerHTML = milestones.map(m => `
+
+      <div class="row-between" style="padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--border); margin-top:6px;">
+
+        <div class="row" style="flex:1;">
+
+          <button class="check-btn ${m.done ? 'checked' : ''}" type="button" onclick="toggleMilestone('${m.id}')">${m.done ? '✓' : ''}</button>
+
+          <span style="${m.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${escapeHtml(m.title)}</span>
+
+        </div>
+
+        <button class="btn btn-ghost btn-sm" type="button" onclick="deleteMilestone('${m.id}')">✕</button>
+
+      </div>
+
+    `).join('');
 
   }
 
@@ -1874,11 +2382,13 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
 
     }
 
+    const goal = document.getElementById('ob-goal').value.trim();
+
     const payload = {
 
       onboarding_completed: true,
 
-      goal_30d: document.getElementById('ob-goal').value.trim(),
+      goal_30d: goal,
 
       peak_energy_window: document.getElementById('ob-peak').value.trim(),
 
@@ -1894,9 +2404,23 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
 
     localStorage.setItem('neuro_onboarding_done', '1');
 
+    localStorage.setItem('neuro_config_date', todayISO());
+
+
+
+    if (goal && !milestones.length) {
+
+      milestones.push({ id: String(Date.now()), title: goal, done: false });
+
+      saveMilestones();
+
+    }
+
+
+
     toast('Profil zapisany.');
 
-    await enterMainApp();
+    openWelcomeScreen();
 
   }
 
@@ -2064,7 +2588,7 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
 
         } else if (r.missed_streak >= 2) {
 
-          rAlerts.innerHTML += `<div class="card" style="border-color: var(--amber);">
+          rAlerts.innerHTML += `<div class="card card-amber">
 
             <div class="row-between"><span><strong>${escapeHtml(r.title)}</strong> — pominięta od ${r.missed_streak} dni</span><span class="badge badge-amber">Przypomnienie</span></div>
 
@@ -2162,19 +2686,19 @@ Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSO
 
           <div class="task-title">${escapeHtml(t.title)} ${timeTag} ${staleBadge}</div>
 
-          ${sub ? `<div class="muted" style="font-size:0.8rem; margin-top:2px;">${energyMode === 'base' ? 'Baza' : '5 min'}: ${escapeHtml(sub)}</div>` : ''}
+          ${sub ? `<div class="muted" style="font-size:0.82rem; margin-top:3px;">${energyMode === 'base' ? 'Baza' : '5 min'}: ${escapeHtml(sub)}</div>` : ''}
 
-          ${isDef && t.deferred_reason ? `<div class="muted" style="font-size:0.8rem; margin-top:2px;">Powód: ${escapeHtml(t.deferred_reason)}</div>` : ''}
+          ${isDef && t.deferred_reason ? `<div class="muted" style="font-size:0.8rem; margin-top:3px;">Powód: ${escapeHtml(t.deferred_reason)}</div>` : ''}
 
         </div>
 
       </div>
 
-      <div class="row" style="justify-content:flex-end;">
+      <div class="task-actions">
 
         ${splitBtn} ${defBtn}
 
-        <button class="btn btn-sm" type="button" onclick="deleteTask('${t.id}')">Usuń</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="deleteTask('${t.id}')">Usuń</button>
 
       </div>
 
@@ -2372,7 +2896,7 @@ Rozłóż to na listy. Zwróć WYŁĄCZNIE JSON:
 
   function switchJournalSub(sub) {
 
-    ['daily','weekly','history'].forEach(s => {
+    ['daily','weekly','30d','history'].forEach(s => {
 
       document.getElementById(`journal-${s}`).classList.toggle('hidden', s !== sub);
 
@@ -2381,6 +2905,8 @@ Rozłóż to na listy. Zwróć WYŁĄCZNIE JSON:
     });
 
     if (sub === 'weekly') loadWeeklyReviews();
+
+    if (sub === '30d') { check30DayBanner(); renderMilestones(); }
 
     if (sub === 'history') loadJournalHistory();
 
