@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f1115" />
   <title>NeuroApp</title>
   <link rel="manifest" href="manifest.json" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script id="supabase-cdn" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0f1115;
@@ -37,6 +37,7 @@
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
       padding: 9px 13px; cursor: pointer; font-weight: 500; transition: 0.15s;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--accent); color: #0e1410; border-color: var(--accent); font-weight: 600; }
     .btn-amber { background: rgba(224,164,88,0.16); color: var(--amber); border-color: rgba(224,164,88,0.38); }
@@ -114,7 +115,7 @@
       <p class="muted">Zaloguj się swoim kontem Supabase, aby wczytać dane.</p>
       <input id="login-email" type="email" placeholder="Twój e-mail" autocomplete="email" />
       <input id="login-pass" type="password" placeholder="Hasło" autocomplete="current-password" />
-      <button class="btn btn-primary" onclick="handleLogin()">Zaloguj się</button>
+      <button id="login-btn" class="btn btn-primary" type="button">Zaloguj się</button>
       <p id="login-err" class="muted" style="color: var(--danger);"></p>
     </div>
   </div>
@@ -127,7 +128,7 @@
         <p id="page-sub" class="muted"></p>
       </div>
       <div class="row">
-        <button class="btn btn-sm" onclick="openSettings()">⚙️</button>
+        <button class="btn btn-sm" type="button" onclick="openSettings()">⚙️</button>
       </div>
     </header>
 
@@ -139,7 +140,7 @@
             <strong>Pierwsza konfiguracja AI</strong>
             <p class="muted">4 krótkie pytania → zaproponuję max 3 rutyny startowe (baza + wersja 5 min).</p>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="openOnboarding()">Start</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="openOnboarding()">Start</button>
         </div>
       </div>
 
@@ -149,8 +150,8 @@
           <div class="row-between" style="margin-bottom: 10px;">
             <input id="task-date" type="date" style="max-width: 170px;" onchange="loadTasksForDate()" />
             <div class="row">
-              <button class="btn btn-sm" id="energy-btn" onclick="toggleEnergyMode()">Tryb: Baza</button>
-              <button class="btn btn-amber btn-sm" onclick="openChaosModal()">Chaos</button>
+              <button class="btn btn-sm" type="button" id="energy-btn" onclick="toggleEnergyMode()">Tryb: Baza</button>
+              <button class="btn btn-amber btn-sm" type="button" onclick="openChaosModal()">Chaos</button>
             </div>
           </div>
           <div class="col">
@@ -160,7 +161,7 @@
                 <option value="priority">Priorytet</option>
                 <option value="other">Inne</option>
               </select>
-              <button class="btn btn-primary" style="flex:1;" onclick="addTask()">Dodaj</button>
+              <button class="btn btn-primary" type="button" style="flex:1;" onclick="addTask()">Dodaj</button>
             </div>
           </div>
         </div>
@@ -185,9 +186,9 @@
       <!-- TAB 2: DZIENNIK -->
       <section id="tab-journal" class="hidden">
         <div class="pill-tabs">
-          <button id="jtab-daily" class="active" onclick="switchJournalSub('daily')">Wieczorny dziennik</button>
-          <button id="jtab-weekly" onclick="switchJournalSub('weekly')">Tydzień w pigułce</button>
-          <button id="jtab-history" onclick="switchJournalSub('history')">Historia</button>
+          <button id="jtab-daily" class="active" type="button" onclick="switchJournalSub('daily')">Wieczorny dziennik</button>
+          <button id="jtab-weekly" type="button" onclick="switchJournalSub('weekly')">Tydzień w pigułce</button>
+          <button id="jtab-history" type="button" onclick="switchJournalSub('history')">Historia</button>
         </div>
 
         <div id="journal-daily">
@@ -199,22 +200,22 @@
             <div id="jstep-1" class="col">
               <label class="muted">1. Co udało się dzisiaj wykonać?</label>
               <textarea id="j-q1" placeholder="Nawet drobne rzeczy..."></textarea>
-              <button class="btn btn-primary" onclick="journalNext(2)">Dalej</button>
+              <button class="btn btn-primary" type="button" onclick="journalNext(2)">Dalej</button>
             </div>
             <div id="jstep-2" class="col hidden">
               <label class="muted">2. Co się nie udało i jakie były przyczyny?</label>
               <textarea id="j-q2" placeholder="Bez biczowania — same fakty i przyczyny..."></textarea>
               <div class="row">
-                <button class="btn" onclick="journalNext(1)">Wstecz</button>
-                <button class="btn btn-primary" style="flex:1;" onclick="journalNext(3)">Dalej</button>
+                <button class="btn" type="button" onclick="journalNext(1)">Wstecz</button>
+                <button class="btn btn-primary" type="button" style="flex:1;" onclick="journalNext(3)">Dalej</button>
               </div>
             </div>
             <div id="jstep-3" class="col hidden">
               <label class="muted">3. Jaki ogólnie był dzień (obowiązki, chęci, energia)?</label>
               <textarea id="j-q3" placeholder="Np. mało snu, dużo bodźców, wysoka energia rano..."></textarea>
               <div class="row">
-                <button class="btn" onclick="journalNext(2)">Wstecz</button>
-                <button class="btn btn-primary" style="flex:1;" onclick="submitJournal()">Zapisz i podsumuj z AI</button>
+                <button class="btn" type="button" onclick="journalNext(2)">Wstecz</button>
+                <button class="btn btn-primary" type="button" style="flex:1;" onclick="submitJournal()">Zapisz i podsumuj z AI</button>
               </div>
             </div>
           </div>
@@ -228,7 +229,7 @@
           <div class="card col">
             <h2>Tydzień w pigułce</h2>
             <p class="muted">Na podstawie ostatnich 7 dni z dziennika i rutyn AI wskaże, co siada, co przerywa ciągłość i 1 korektę na kolejny tydzień.</p>
-            <button class="btn btn-primary" onclick="generateWeeklyReview()">Generuj podsumowanie tygodnia</button>
+            <button class="btn btn-primary" type="button" onclick="generateWeeklyReview()">Generuj podsumowanie tygodnia</button>
           </div>
           <div id="weekly-list"></div>
         </div>
@@ -251,7 +252,7 @@
           <h2>Zanim zaczniemy: 2 pytania</h2>
           <input id="declutter-goal" type="text" placeholder="1. Co dokładnie chcesz tu osiągnąć?" />
           <input id="declutter-idea" type="text" placeholder="2. Czy masz już jakiś swój pomysł? (opcjonalnie)" />
-          <button class="btn btn-primary" onclick="startDeclutterSession()">Rozpocznij (1 krok na raz)</button>
+          <button class="btn btn-primary" type="button" onclick="startDeclutterSession()">Rozpocznij (1 krok na raz)</button>
         </div>
 
         <div id="declutter-active" class="card col hidden">
@@ -265,8 +266,8 @@
             <input id="declutter-checkpoint-file" type="file" accept="image/*" capture="environment" onchange="handleCheckpointImage(event)" />
           </div>
           <div class="row">
-            <button class="btn btn-primary" style="flex:1;" onclick="nextDeclutterStep()">Wykonane → następny krok</button>
-            <button class="btn btn-danger" onclick="finishDeclutterSession()">Zakończ</button>
+            <button class="btn btn-primary" type="button" style="flex:1;" onclick="nextDeclutterStep()">Wykonane → następny krok</button>
+            <button class="btn btn-danger" type="button" onclick="finishDeclutterSession()">Zakończ</button>
           </div>
         </div>
 
@@ -281,7 +282,7 @@
           <input id="r-title" type="text" placeholder="Nazwa rutyny" />
           <input id="r-base" type="text" placeholder="Wersja bazowa (normalny dzień)" />
           <input id="r-floor" type="text" placeholder="Wersja minimalna 5 min (gorszy dzień)" />
-          <button class="btn btn-primary" onclick="addRoutineManual()">Dodaj rutynę</button>
+          <button class="btn btn-primary" type="button" onclick="addRoutineManual()">Dodaj rutynę</button>
         </div>
         <div id="manage-routines-list"></div>
       </section>
@@ -291,12 +292,12 @@
     <div id="modal-chaos" class="card hidden" style="position:fixed; inset:16px; top:auto; bottom:88px; max-width:648px; margin:0 auto; z-index:80; box-shadow:0 16px 48px rgba(0,0,0,0.6);">
       <div class="row-between" style="margin-bottom:8px;">
         <h2>Mam chaos w głowie</h2>
-        <button class="btn btn-sm" onclick="closeModal('modal-chaos')">✕</button>
+        <button class="btn btn-sm" type="button" onclick="closeModal('modal-chaos')">✕</button>
       </div>
       <p class="muted" style="margin-bottom:8px;">Wyrzuć wszystko, co Ci siedzi w głowie. AI rozbije to na priorytety, inne i odłożone świadomie.</p>
       <textarea id="chaos-input" placeholder="Np. pranie, faktury, odpisać Grażynie, posprzątać biurko..."></textarea>
       <div class="row" style="margin-top:8px;">
-        <button class="btn btn-primary" style="flex:1;" onclick="processChaos()">Uporządkuj z AI</button>
+        <button class="btn btn-primary" type="button" style="flex:1;" onclick="processChaos()">Uporządkuj z AI</button>
       </div>
     </div>
 
@@ -304,7 +305,7 @@
     <div id="modal-onboarding" class="card hidden" style="position:fixed; inset:16px; max-height:86vh; overflow-y:auto; max-width:648px; margin:0 auto; z-index:90; box-shadow:0 16px 48px rgba(0,0,0,0.7);">
       <div class="row-between" style="margin-bottom:8px;">
         <h2>Pierwsza konfiguracja AI</h2>
-        <button class="btn btn-sm" onclick="closeModal('modal-onboarding')">✕</button>
+        <button class="btn btn-sm" type="button" onclick="closeModal('modal-onboarding')">✕</button>
       </div>
       <div class="col">
         <label class="muted">1. Co chcesz osiągnąć / zmienić w najbliższych 30 dniach?</label>
@@ -315,10 +316,10 @@
         <input id="ob-low" type="text" placeholder="Np. późne popołudnie 16–19" />
         <label class="muted">4. Co najczęściej przerywa Twoje rutyny?</label>
         <input id="ob-drop" type="text" placeholder="Np. nuda, za duży próg, brak czasu" />
-        <button class="btn btn-primary" onclick="runOnboardingAI()">Zaproponuj max 3 rutyny</button>
+        <button class="btn btn-primary" type="button" onclick="runOnboardingAI()">Zaproponuj max 3 rutyny</button>
         <div id="ob-result" class="hidden col" style="margin-top:8px;">
           <div id="ob-preview" class="ai-box"></div>
-          <button class="btn btn-primary" onclick="saveOnboardingRoutines()">Zapisz te rutyny i zakończ</button>
+          <button class="btn btn-primary" type="button" onclick="saveOnboardingRoutines()">Zapisz te rutyny i zakończ</button>
         </div>
       </div>
     </div>
@@ -327,7 +328,7 @@
     <div id="modal-settings" class="card hidden" style="position:fixed; inset:16px; top:auto; bottom:88px; max-width:648px; margin:0 auto; z-index:90; box-shadow:0 16px 48px rgba(0,0,0,0.7);">
       <div class="row-between" style="margin-bottom:8px;">
         <h2>Ustawienia</h2>
-        <button class="btn btn-sm" onclick="closeModal('modal-settings')">✕</button>
+        <button class="btn btn-sm" type="button" onclick="closeModal('modal-settings')">✕</button>
       </div>
       <div class="col">
         <label class="muted">Klucz Gemini API (zapisywany wyłącznie lokalnie na tym urządzeniu)</label>
@@ -336,25 +337,25 @@
         <input id="set-gemini-model" type="text" value="gemini-2.5-flash" />
         <label class="muted">Godzina przypomnienia na dziennik wieczorny</label>
         <input id="set-journal-time" type="time" value="21:30" />
-        <button class="btn btn-primary" onclick="saveSettings()">Zapisz ustawienia</button>
-        <button class="btn" onclick="openOnboarding()">Uruchom ponownie onboarding AI</button>
-        <button class="btn btn-danger" onclick="handleLogout()">Wyloguj się</button>
+        <button class="btn btn-primary" type="button" onclick="saveSettings()">Zapisz ustawienia</button>
+        <button class="btn" type="button" onclick="openOnboarding()">Uruchom ponownie onboarding AI</button>
+        <button class="btn btn-danger" type="button" onclick="handleLogout()">Wyloguj się</button>
       </div>
     </div>
 
     <nav class="bottom-nav">
-      <button id="nav-tasks" class="active" onclick="switchTab('tasks')"><span class="nav-icon">✓</span>Zadania</button>
-      <button id="nav-journal" onclick="switchTab('journal')"><span class="nav-icon">✎</span>Dziennik</button>
-      <button id="nav-declutter" onclick="switchTab('declutter')"><span class="nav-icon">◎</span>Porządki</button>
-      <button id="nav-ai" onclick="switchTab('ai')"><span class="nav-icon">↻</span>Rutyny</button>
+      <button id="nav-tasks" class="active" type="button" onclick="switchTab('tasks')"><span class="nav-icon">✓</span>Zadania</button>
+      <button id="nav-journal" type="button" onclick="switchTab('journal')"><span class="nav-icon">✎</span>Dziennik</button>
+      <button id="nav-declutter" type="button" onclick="switchTab('declutter')"><span class="nav-icon">◎</span>Porządki</button>
+      <button id="nav-ai" type="button" onclick="switchTab('ai')"><span class="nav-icon">↻</span>Rutyny</button>
     </nav>
   </div>
 
 <script>
   const SUPABASE_URL = 'https://ujvyqvoyybngkwmwrulg.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_0mAefLQPum_ksmK6KrfxJw_BvxL5O8k';
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  let sb = null;
   let energyMode = 'base'; // 'base' | 'floor'
   let currentDate = todayISO();
   let routinesCache = [];
@@ -387,6 +388,42 @@
     setTimeout(() => el.classList.add('hidden'), 3200);
   }
   function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  function setLoginError(msg) {
+    const el = document.getElementById('login-err');
+    if (el) el.textContent = msg || '';
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error(`Nie udało się wczytać: ${src}`));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureSupabaseClient() {
+    if (sb) return sb;
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      const fallbacks = [
+        'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'
+      ];
+      for (const url of fallbacks) {
+        try {
+          await loadScript(url);
+          if (window.supabase && typeof window.supabase.createClient === 'function') break;
+        } catch (_) {}
+      }
+    }
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      throw new Error('Brak dostępu do biblioteki Supabase (sprawdź blokowanie skryptów lub sieć).');
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    return sb;
+  }
 
   // --- GEMINI API ---
   async function callGemini(prompt, imageB64 = null, mime = 'image/jpeg', jsonMode = false) {
@@ -412,27 +449,58 @@
 
   // --- AUTH ---
   async function init() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (session) {
-      showApp();
-    } else {
-      document.getElementById('login-view').classList.remove('hidden');
+    document.getElementById('login-view').classList.remove('hidden');
+    const loginBtn = document.getElementById('login-btn');
+    if (loginBtn) loginBtn.addEventListener('click', handleLogin);
+    try {
+      const client = await ensureSupabaseClient();
+      const { data: { session }, error } = await client.auth.getSession();
+      if (error) {
+        setLoginError(error.message);
+        return;
+      }
+      if (session) {
+        await showApp();
+      }
+    } catch (err) {
+      setLoginError(err.message || 'Błąd inicjalizacji logowania.');
     }
   }
+
   async function handleLogin() {
+    const btn = document.getElementById('login-btn');
     const email = document.getElementById('login-email').value.trim();
     const password = document.getElementById('login-pass').value;
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      document.getElementById('login-err').textContent = error.message;
+    setLoginError('');
+    if (!email || !password) {
+      setLoginError('Wpisz e-mail i hasło.');
       return;
     }
-    showApp();
+    if (btn) btn.disabled = true;
+    try {
+      const client = await ensureSupabaseClient();
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) {
+        setLoginError(error.message);
+        return;
+      }
+      await showApp();
+    } catch (err) {
+      setLoginError(err.message || 'Nie udało się zalogować.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
+
   async function handleLogout() {
-    await sb.auth.signOut();
-    location.reload();
+    try {
+      const client = await ensureSupabaseClient();
+      await client.auth.signOut();
+    } finally {
+      location.reload();
+    }
   }
+
   async function showApp() {
     document.getElementById('login-view').classList.add('hidden');
     document.getElementById('app-view').classList.remove('hidden');
@@ -460,4 +528,483 @@
   }
   function openSettings() { document.getElementById('modal-settings').classList.remove('hidden'); }
   async function saveSettings() {
-    localStorage.setItem
+    localStorage.setItem('neuro_gemini_key', document.getElementById('set-gemini-key').value.trim());
+    localStorage.setItem('neuro_gemini_model', document.getElementById('set-gemini-model').value.trim() || 'gemini-2.5-flash');
+    const jtime = document.getElementById('set-journal-time').value || '21:30';
+    await sb.from('app_settings').update({ journal_reminder_time: jtime }).eq('id', 1);
+    closeModal('modal-settings');
+    toast('Ustawienia zapisane.');
+  }
+
+  // --- NAVIGATION ---
+  function switchTab(tab) {
+    ['tasks','journal','declutter','ai'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+    });
+    const titles = { tasks: 'Checklisty', journal: 'Dziennik', declutter: 'Porządki', ai: 'Rutyny' };
+    document.getElementById('page-title').textContent = titles[tab];
+    if (tab === 'ai') renderManageRoutines();
+  }
+
+  // --- ONBOARDING AI ---
+  function openOnboarding() { document.getElementById('modal-onboarding').classList.remove('hidden'); }
+  async function runOnboardingAI() {
+    const goal = document.getElementById('ob-goal').value.trim();
+    const peak = document.getElementById('ob-peak').value.trim();
+    const low = document.getElementById('ob-low').value.trim();
+    const drop = document.getElementById('ob-drop').value.trim();
+    if (!goal) return toast('Wpisz swój cel na 30 dni.');
+    try {
+      toast('Dobieram rutyny...');
+      const prompt = `Jesteś pragmatycznym asystentem od neuroplastyczności i walki ze słomianym zapałem.
+Cel na 30 dni: ${goal}
+Szczyt energii: ${peak}
+Spadek energii: ${low}
+Powody przerywania rutyn: ${drop}
+Zaproponuj MAKSYMALNIE 3 małe rutyny startowe. Zwróć WYŁĄCZNIE poprawny JSON w formacie:
+{"routines":[{"title":"...","base_version":"...","floor_version":"wersja 5 min..."}]}`;
+      const raw = await callGemini(prompt, null, 'image/jpeg', true);
+      const parsed = JSON.parse(raw);
+      suggestedOnboardingRoutines = (parsed.routines || []).slice(0, 3);
+      document.getElementById('ob-preview').textContent = suggestedOnboardingRoutines
+        .map((r, i) => `${i+1}. ${r.title}\n   Baza: ${r.base_version}\n   Minimum: ${r.floor_version}`)
+        .join('\n\n');
+      document.getElementById('ob-result').classList.remove('hidden');
+    } catch (e) { toast(e.message); }
+  }
+  async function saveOnboardingRoutines() {
+    for (const r of suggestedOnboardingRoutines) {
+      await sb.from('routines').insert({
+        title: r.title, base_version: r.base_version, floor_version: r.floor_version, active: true
+      });
+    }
+    await sb.from('app_settings').update({
+      onboarding_completed: true,
+      goal_30d: document.getElementById('ob-goal').value.trim(),
+      peak_energy_window: document.getElementById('ob-peak').value.trim(),
+      low_energy_window: document.getElementById('ob-low').value.trim(),
+      main_drop_reasons: document.getElementById('ob-drop').value.trim()
+    }).eq('id', 1);
+    closeModal('modal-onboarding');
+    document.getElementById('onboarding-banner').classList.add('hidden');
+    await loadRoutines();
+    await carryoverAndSeedToday();
+    await loadTasksForDate();
+    toast('Onboarding zakończony.');
+  }
+
+  // --- ROUTINES & CARRYOVER ---
+  async function loadRoutines() {
+    const { data } = await sb.from('routines').select('*').eq('active', true).order('created_at');
+    routinesCache = data || [];
+  }
+  async function carryoverAndSeedToday() {
+    const today = todayISO();
+    const { data: oldTodo } = await sb.from('tasks').select('*')
+      .eq('status', 'todo')
+      .in('bucket', ['priority', 'other'])
+      .lt('scheduled_for', today);
+    for (const t of (oldTodo || [])) {
+      await sb.from('tasks').update({
+        scheduled_for: today,
+        stale_days: (t.stale_days || 0) + 1
+      }).eq('id', t.id);
+    }
+    const { data: todayRoutines } = await sb.from('tasks').select('routine_id')
+      .eq('scheduled_for', today).eq('bucket', 'routine');
+    const existingIds = new Set((todayRoutines || []).map(x => x.routine_id));
+    for (const r of routinesCache) {
+      if (!existingIds.has(r.id)) {
+        await sb.from('tasks').insert({
+          title: r.title, bucket: 'routine', routine_id: r.id, scheduled_for: today, status: 'todo'
+        });
+      }
+      let streak = 0;
+      if (r.last_completed_date) {
+        const diff = Math.floor((new Date(today + 'T12:00:00') - new Date(r.last_completed_date + 'T12:00:00')) / 86400000);
+        streak = Math.max(0, diff - 1);
+      } else {
+        const diff = Math.floor((new Date(today + 'T12:00:00') - new Date(r.created_at.slice(0,10) + 'T12:00:00')) / 86400000);
+        streak = Math.max(0, diff);
+      }
+      if (streak !== r.missed_streak) {
+        await sb.from('routines').update({ missed_streak: streak }).eq('id', r.id);
+        r.missed_streak = streak;
+      }
+    }
+  }
+
+  // --- TASKS ---
+  function toggleEnergyMode() {
+    energyMode = energyMode === 'base' ? 'floor' : 'base';
+    document.getElementById('energy-btn').textContent = energyMode === 'base' ? 'Tryb: Baza' : 'Tryb: 5 min';
+    renderTasks();
+  }
+  async function loadTasksForDate() {
+    currentDate = document.getElementById('task-date').value || todayISO();
+    const { data } = await sb.from('tasks').select('*').eq('scheduled_for', currentDate).order('created_at');
+    tasksCache = data || [];
+    document.getElementById('page-sub').textContent = currentDate;
+    renderTasks();
+  }
+  function renderTasks() {
+    const rAlerts = document.getElementById('routine-alerts');
+    rAlerts.innerHTML = '';
+    routinesCache.forEach(r => {
+      if (r.missed_streak >= 5) {
+        rAlerts.innerHTML += `<div class="card" style="border-color: var(--danger);">
+          <div class="row-between"><strong>Rewizja rutyny: ${escapeHtml(r.title)}</strong><span class="badge badge-danger">${r.missed_streak} dni przerwy</span></div>
+          <p class="muted" style="margin:6px 0;">Nie była robiona od ${r.missed_streak} dni — może próg albo pora dnia jest zła?</p>
+          <button class="btn btn-amber btn-sm" type="button" onclick="suggestRoutineChange('${r.id}')">Zaproponuj zmiany z AI</button>
+        </div>`;
+      } else if (r.missed_streak >= 2) {
+        rAlerts.innerHTML += `<div class="card" style="border-color: var(--amber);">
+          <div class="row-between"><span><strong>${escapeHtml(r.title)}</strong> — pominięta od ${r.missed_streak} dni</span><span class="badge badge-amber">Przypomnienie</span></div>
+        </div>`;
+      }
+    });
+
+    const lists = { routine: [], priority: [], other: [], deferred: [] };
+    tasksCache.forEach(t => {
+      if (t.status === 'deferred_intentional') lists.deferred.push(t);
+      else lists[t.bucket]?.push(t);
+    });
+
+    document.getElementById('list-routines').innerHTML = lists.routine.length ? lists.routine.map(taskCard).join('') : '<p class="muted">Brak rutyn na ten dzień.</p>';
+    document.getElementById('list-priority').innerHTML = lists.priority.length ? lists.priority.map(taskCard).join('') : '<p class="muted">Brak priorytetów.</p>';
+    document.getElementById('list-other').innerHTML = lists.other.length ? lists.other.map(taskCard).join('') : '<p class="muted">Pusto.</p>';
+    document.getElementById('deferred-wrap').classList.toggle('hidden', lists.deferred.length === 0);
+    document.getElementById('list-deferred').innerHTML = lists.deferred.map(taskCard).join('');
+  }
+  function taskCard(t) {
+    const routine = t.routine_id ? routinesCache.find(r => r.id === t.routine_id) : null;
+    const sub = routine ? (energyMode === 'base' ? routine.base_version : routine.floor_version) : '';
+    const isDone = t.status === 'done';
+    const isDef = t.status === 'deferred_intentional';
+    const staleBadge = (!isDone && !isDef && t.bucket !== 'routine' && t.stale_days >= 2)
+      ? `<span class="badge badge-amber">Wisi ${t.stale_days} dni</span>` : '';
+    const splitBtn = (!isDone && !isDef && t.bucket !== 'routine' && t.stale_days >= 2)
+      ? `<button class="btn btn-amber btn-sm" type="button" onclick="splitTaskAI('${t.id}')">Rozbij z AI</button>` : '';
+    const defBtn = (!isDone && !isDef)
+      ? `<button class="btn btn-sm" type="button" onclick="deferTask('${t.id}')">Odłóż</button>`
+      : (isDef ? `<button class="btn btn-sm" type="button" onclick="restoreTask('${t.id}')">Przywróć</button>` : '');
+    return `<div class="task-item ${isDone ? 'done' : ''} ${isDef ? 'deferred' : ''}">
+      <div class="row" style="align-items:flex-start;">
+        <button class="check-btn ${isDone ? 'checked' : ''}" type="button" onclick="toggleTask('${t.id}', '${t.status}', '${t.routine_id || ''}')">${isDone ? '✓' : ''}</button>
+        <div style="flex:1;">
+          <div class="task-title">${escapeHtml(t.title)} ${staleBadge}</div>
+          ${sub ? `<div class="muted" style="font-size:0.8rem;">${energyMode === 'base' ? 'Baza' : '5 min'}: ${escapeHtml(sub)}</div>` : ''}
+          ${isDef && t.deferred_reason ? `<div class="muted" style="font-size:0.8rem;">Powód: ${escapeHtml(t.deferred_reason)}</div>` : ''}
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        ${splitBtn} ${defBtn}
+        <button class="btn btn-sm" type="button" onclick="deleteTask('${t.id}')">Usuń</button>
+      </div>
+    </div>`;
+  }
+  async function addTask() {
+    const title = document.getElementById('new-task-title').value.trim();
+    const bucket = document.getElementById('new-task-bucket').value;
+    if (!title) return;
+    await sb.from('tasks').insert({ title, bucket, scheduled_for: currentDate, status: 'todo' });
+    document.getElementById('new-task-title').value = '';
+    await loadTasksForDate();
+  }
+  async function toggleTask(id, status, routineId) {
+    const next = status === 'done' ? 'todo' : 'done';
+    await sb.from('tasks').update({
+      status: next,
+      completed_at: next === 'done' ? new Date().toISOString() : null
+    }).eq('id', id);
+    if (routineId && next === 'done') {
+      await sb.from('routines').update({ last_completed_date: currentDate, missed_streak: 0 }).eq('id', routineId);
+      await loadRoutines();
+    }
+    await loadTasksForDate();
+  }
+  async function deferTask(id) {
+    const reason = prompt('Dlaczego świadomie odkładasz to zadanie? (opcjonalnie)') || '';
+    await sb.from('tasks').update({ status: 'deferred_intentional', deferred_reason: reason }).eq('id', id);
+    await loadTasksForDate();
+  }
+  async function restoreTask(id) {
+    await sb.from('tasks').update({ status: 'todo', deferred_reason: null }).eq('id', id);
+    await loadTasksForDate();
+  }
+  async function deleteTask(id) {
+    await sb.from('tasks').delete().eq('id', id);
+    await loadTasksForDate();
+  }
+  async function splitTaskAI(id) {
+    const t = tasksCache.find(x => x.id === id);
+    if (!t) return;
+    try {
+      toast('Rozbijam zadanie...');
+      const raw = await callGemini(
+        `Zadanie "${t.title}" wisi już ${t.stale_days} dni. Rozbij je na 3 bardzo proste mikro-kroki do zrobienia w 5-10 minut. Zwróć WYŁĄCZNIE JSON: {"steps":["...","...","..."]}`,
+        null, 'image/jpeg', true
+      );
+      const { steps } = JSON.parse(raw);
+      for (const s of (steps || [])) {
+        await sb.from('tasks').insert({
+          title: `${t.title} → ${s}`, bucket: t.bucket, scheduled_for: currentDate, status: 'todo', parent_task_id: t.id
+        });
+      }
+      await sb.from('tasks').update({ status: 'deferred_intentional', deferred_reason: 'Rozbite na mikro-kroki' }).eq('id', id);
+      await loadTasksForDate();
+      toast('Dodano mikro-kroki.');
+    } catch (e) { toast(e.message); }
+  }
+  async function suggestRoutineChange(routineId) {
+    const r = routinesCache.find(x => x.id === routineId);
+    if (!r) return;
+    try {
+      const txt = await callGemini(
+        `Rutyna "${r.title}" (baza: "${r.base_version}", minimum: "${r.floor_version}") nie była wykonywana od ${r.missed_streak} dni. Zaproponuj 3 konkretne, spokojne opcje: jak ją zmniejszyć, zmienić porę albo zastąpić inną rutyną. Bez oceniania.`
+      );
+      alert(txt);
+    } catch (e) { toast(e.message); }
+  }
+
+  // --- CHAOS ---
+  function openChaosModal() { document.getElementById('modal-chaos').classList.remove('hidden'); }
+  async function processChaos() {
+    const text = document.getElementById('chaos-input').value.trim();
+    if (!text) return;
+    try {
+      toast('Porządkuję chaos...');
+      const raw = await callGemini(
+        `Użytkowniczka wyrzuciła chaos w głowie: "${text}".
+Rozłóż to na listy. Zwróć WYŁĄCZNIE JSON:
+{"priority":["max 2 najważniejsze"],"other":["reszta na dziś"],"deferred":["co świadomie odłożyć"]}`,
+        null, 'image/jpeg', true
+      );
+      const parsed = JSON.parse(raw);
+      for (const x of (parsed.priority || [])) await sb.from('tasks').insert({ title: x, bucket: 'priority', scheduled_for: currentDate, status: 'todo' });
+      for (const x of (parsed.other || [])) await sb.from('tasks').insert({ title: x, bucket: 'other', scheduled_for: currentDate, status: 'todo' });
+      for (const x of (parsed.deferred || [])) await sb.from('tasks').insert({ title: x, bucket: 'other', scheduled_for: currentDate, status: 'deferred_intentional', deferred_reason: 'Z chaosu — odłożone świadomie' });
+      document.getElementById('chaos-input').value = '';
+      closeModal('modal-chaos');
+      await loadTasksForDate();
+      toast('Chaos uporządkowany.');
+    } catch (e) { toast(e.message); }
+  }
+
+  // --- JOURNAL ---
+  function switchJournalSub(sub) {
+    ['daily','weekly','history'].forEach(s => {
+      document.getElementById(`journal-${s}`).classList.toggle('hidden', s !== sub);
+      document.getElementById(`jtab-${s}`).classList.toggle('active', s === sub);
+    });
+    if (sub === 'weekly') loadWeeklyReviews();
+    if (sub === 'history') loadJournalHistory();
+  }
+  function journalNext(step) {
+    [1,2,3].forEach(s => document.getElementById(`jstep-${s}`).classList.toggle('hidden', s !== step));
+    document.getElementById('journal-step-badge').textContent = `Krok ${step} / 3`;
+  }
+  async function submitJournal() {
+    const q1 = document.getElementById('j-q1').value.trim();
+    const q2 = document.getElementById('j-q2').value.trim();
+    const q3 = document.getElementById('j-q3').value.trim();
+    try {
+      toast('Generuję podsumowanie...');
+      const ai = await callGemini(
+        `Jesteś wspierającym, konkretnym trenerem neuroplastyczności i nawyków. Na podstawie wieczornego wpisu:
+1. Co się udało: ${q1}
+2. Co się nie udało i przyczyny: ${q2}
+3. Stan dnia / energia / obowiązki: ${q3}
+Napisz krótkie podsumowanie (2-3 zdania) oraz 1 konkretną poradę co poprawić LUB co już wyraźnie idzie dobrze w zmianie. Bez lukru i pustych sloganów.`
+      );
+      await sb.from('journal_entries').upsert({
+        entry_date: todayISO(), q_done: q1, q_missed_reasons: q2, q_day_state: q3, ai_summary: ai, updated_at: new Date().toISOString()
+      }, { onConflict: 'entry_date' });
+      document.getElementById('journal-ai-text').textContent = ai;
+      document.getElementById('journal-ai-result').classList.remove('hidden');
+      toast('Dziennik zapisany.');
+    } catch (e) { toast(e.message); }
+  }
+  async function loadJournalHistory() {
+    const { data } = await sb.from('journal_entries').select('*').order('entry_date', { ascending: false }).limit(20);
+    document.getElementById('journal-history-list').innerHTML = (data || []).map(j => `
+      <div class="card">
+        <div class="row-between"><strong>${j.entry_date}</strong></div>
+        <p class="muted" style="margin:6px 0;"><strong>Udało się:</strong> ${escapeHtml(j.q_done || '')}</p>
+        ${j.ai_summary ? `<div class="ai-box">${escapeHtml(j.ai_summary)}</div>` : ''}
+      </div>`).join('') || '<p class="muted">Brak wpisów.</p>';
+  }
+  async function generateWeeklyReview() {
+    const end = todayISO();
+    const start = addDays(end, -6);
+    const { data: entries } = await sb.from('journal_entries').select('*').gte('entry_date', start).lte('entry_date', end);
+    const rText = routinesCache.map(r => `${r.title} (przerwa: ${r.missed_streak} dni)`).join(', ');
+    try {
+      toast('Tworzę tydzień w pigułce...');
+      const txt = await callGemini(
+        `Przygotuj „Tydzień w pigułce” (${start} – ${end}).
+Rutyny: ${rText || 'brak'}
+Wpisy z dziennika: ${JSON.stringify(entries || [])}
+Wypunktuj krótko: 1) które rutyny siadają, 2) co najczęściej przerywa ciągłość, 3) jedna drobna korekta na kolejny tydzień.`
+      );
+      await sb.from('weekly_reviews').upsert({
+        week_start: start, week_end: end, summary: txt
+      }, { onConflict: 'week_start' });
+      loadWeeklyReviews();
+    } catch (e) { toast(e.message); }
+  }
+  async function loadWeeklyReviews() {
+    const { data } = await sb.from('weekly_reviews').select('*').order('week_start', { ascending: false }).limit(10);
+    document.getElementById('weekly-list').innerHTML = (data || []).map(w => `
+      <div class="card"><strong>${w.week_start} – ${w.week_end}</strong><div class="ai-box" style="margin-top:8px;">${escapeHtml(w.summary)}</div></div>
+    `).join('') || '<p class="muted">Brak podsumowań tygodniowych.</p>';
+  }
+
+  // --- DECLUTTER ---
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = reader.result;
+        resolve({ dataUrl: res, b64: res.split(',')[1], mime: file.type || 'image/jpeg' });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+  async function handleDeclutterImage(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const { dataUrl, b64, mime } = await fileToBase64(file);
+    declutterState.imageB64 = b64;
+    declutterState.mime = mime;
+    const img = document.getElementById('declutter-preview');
+    img.src = dataUrl;
+    img.classList.remove('hidden');
+    document.getElementById('declutter-setup').classList.remove('hidden');
+  }
+  async function startDeclutterSession() {
+    const goal = document.getElementById('declutter-goal').value.trim();
+    const idea = document.getElementById('declutter-idea').value.trim();
+    if (!goal) return toast('Wpisz, co chcesz osiągnąć.');
+    declutterState.goal = goal;
+    declutterState.idea = idea;
+    declutterState.index = 0;
+    declutterState.checkpoints = 0;
+    try {
+      toast('Analizuję zdjęcie...');
+      const raw = await callGemini(
+        `Pomagasz w porządkach w trybie „jeden mały krok na raz”.
+Cel: ${goal}. Pomysł użytkowniczki: ${idea || 'brak'}.
+Na podstawie zdjęcia ułóż 6 konkretnych, drobnych kroków w logicznej kolejności (od najprostszego / śmieci / rzeczy bez stałego miejsca). Zwróć WYŁĄCZNIE JSON: {"steps":["...","..."]}`,
+        declutterState.imageB64, declutterState.mime, true
+      );
+      const parsed = JSON.parse(raw);
+      declutterState.steps = parsed.steps || ['Zbierz oczywiste śmieci.'];
+      declutterState.imageB64 = null;
+      document.getElementById('declutter-setup').classList.add('hidden');
+      document.getElementById('declutter-active').classList.remove('hidden');
+      renderDeclutterStep();
+    } catch (e) { toast(e.message); }
+  }
+  function renderDeclutterStep() {
+    const stepNum = declutterState.index + 1;
+    document.getElementById('declutter-step-badge').textContent = `Krok ${stepNum} / ${declutterState.steps.length}`;
+    document.getElementById('declutter-step-text').textContent = declutterState.steps[declutterState.index] || 'Koniec listy!';
+    const needCheckpoint = stepNum > 0 && stepNum % 3 === 0 && stepNum < declutterState.steps.length;
+    document.getElementById('declutter-checkpoint-box').classList.toggle('hidden', !needCheckpoint);
+  }
+  async function handleCheckpointImage(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const { dataUrl, b64, mime } = await fileToBase64(file);
+    document.getElementById('declutter-preview').src = dataUrl;
+    try {
+      toast('Weryfikuję postęp...');
+      const raw = await callGemini(
+        `Weryfikujesz postęp porządków. Cel: ${declutterState.goal}. Na podstawie nowego zdjęcia zaproponuj 3 kolejne, konkretne małe kroki. Zwróć WYŁĄCZNIE JSON: {"steps":["...","...","..."]}`,
+        b64, mime, true
+      );
+      const parsed = JSON.parse(raw);
+      declutterState.steps = parsed.steps || declutterState.steps;
+      declutterState.index = 0;
+      declutterState.checkpoints += 1;
+      document.getElementById('declutter-checkpoint-box').classList.add('hidden');
+      renderDeclutterStep();
+      toast('Plan zaktualizowany.');
+    } catch (e) { toast(e.message); }
+  }
+  function nextDeclutterStep() {
+    if (declutterState.index + 1 >= declutterState.steps.length) {
+      finishDeclutterSession();
+    } else {
+      declutterState.index += 1;
+      renderDeclutterStep();
+    }
+  }
+  async function finishDeclutterSession() {
+    try {
+      const summary = await callGemini(
+        `Napisz krótkie (2 zdania) konkretne podsumowanie zakończonych porządków. Cel: ${declutterState.goal}. Liczba kroków: ${declutterState.index + 1}.`
+      );
+      await sb.from('declutter_sessions').insert({
+        goal: declutterState.goal,
+        user_idea: declutterState.idea,
+        steps_taken: declutterState.index + 1,
+        checkpoints_count: declutterState.checkpoints,
+        summary,
+        finished_at: new Date().toISOString()
+      });
+      document.getElementById('declutter-active').classList.add('hidden');
+      document.getElementById('declutter-preview').classList.add('hidden');
+      document.getElementById('declutter-preview').src = '';
+      toast('Sesja zakończona i zapisana.');
+      loadDeclutterHistory();
+    } catch (e) { toast(e.message); }
+  }
+  async function loadDeclutterHistory() {
+    const { data } = await sb.from('declutter_sessions').select('*').order('started_at', { ascending: false }).limit(15);
+    document.getElementById('declutter-history').innerHTML = (data || []).map(s => `
+      <div class="card"><strong>${escapeHtml(s.goal)}</strong> <span class="badge">${s.started_at.slice(0,10)}</span>
+      <p class="muted" style="margin-top:6px;">${escapeHtml(s.summary || '')}</p></div>
+    `).join('') || '<p class="muted">Brak zakończonych sesji.</p>';
+  }
+
+  // --- MANAGE ROUTINES ---
+  async function addRoutineManual() {
+    const title = document.getElementById('r-title').value.trim();
+    const base_version = document.getElementById('r-base').value.trim();
+    const floor_version = document.getElementById('r-floor').value.trim();
+    if (!title) return;
+    await sb.from('routines').insert({ title, base_version, floor_version, active: true });
+    document.getElementById('r-title').value = '';
+    document.getElementById('r-base').value = '';
+    document.getElementById('r-floor').value = '';
+    await loadRoutines();
+    await carryoverAndSeedToday();
+    renderManageRoutines();
+    toast('Rutyna dodana.');
+  }
+  function renderManageRoutines() {
+    document.getElementById('manage-routines-list').innerHTML = routinesCache.map(r => `
+      <div class="card">
+        <div class="row-between"><strong>${escapeHtml(r.title)}</strong><button class="btn btn-danger btn-sm" type="button" onclick="deactivateRoutine('${r.id}')">Wyłącz</button></div>
+        <p class="muted" style="margin-top:4px;">Baza: ${escapeHtml(r.base_version || '-')}</p>
+        <p class="muted">Minimum (5 min): ${escapeHtml(r.floor_version || '-')}</p>
+      </div>`).join('') || '<p class="muted">Brak aktywnych rutyn.</p>';
+  }
+  async function deactivateRoutine(id) {
+    await sb.from('routines').update({ active: false }).eq('id', id);
+    await loadRoutines();
+    renderManageRoutines();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  init();
+</script>
+</body>
+</html>
