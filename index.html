@@ -510,7 +510,7 @@
 
       <label class="muted">Model Gemini</label>
 
-      <input id="gate-gemini-model" type="text" value="gemini-2.5-flash" />
+      <input id="gate-gemini-model" type="text" value="gemini-3.5-flash-lite" />
 
       <button id="gate-gemini-save" class="btn btn-primary" type="button" onclick="saveGeminiGate()">Zapisz klucz i przejdź dalej</button>
 
@@ -1108,7 +1108,7 @@
 
         <label class="muted">Model Gemini</label>
 
-        <input id="set-gemini-model" type="text" value="gemini-2.5-flash" />
+        <input id="set-gemini-model" type="text" value="gemini-3.5-flash-lite" />
 
         <label class="muted">Godzina przypomnienia na dziennik wieczorny</label>
 
@@ -1153,6 +1153,8 @@
   const SUPABASE_URL = 'https://ujvyqvoyybngkwmwrulg.supabase.co';
 
   const SUPABASE_KEY = 'sb_publishable_0mAefLQPum_ksmK6KrfxJw_BvxL5O8k';
+
+  const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
   const DAY_NAMES = { 1:'Pn', 2:'Wt', 3:'Śr', 4:'Cz', 5:'Pt', 6:'Sb', 0:'Nd' };
 
@@ -1201,6 +1203,24 @@
   function hasGeminiKey() {
 
     return Boolean((localStorage.getItem('neuro_gemini_key') || '').trim());
+
+  }
+
+
+
+  function getActiveGeminiModel() {
+
+    const stored = (localStorage.getItem('neuro_gemini_model') || '').trim();
+
+    if (!stored || stored === 'gemini-2.5-flash') {
+
+      localStorage.setItem('neuro_gemini_model', DEFAULT_GEMINI_MODEL);
+
+      return DEFAULT_GEMINI_MODEL;
+
+    }
+
+    return stored;
 
   }
 
@@ -1380,7 +1400,7 @@
 
     const key = (localStorage.getItem('neuro_gemini_key') || '').trim();
 
-    const model = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
+    const model = getActiveGeminiModel();
 
     if (!key) {
 
@@ -1428,6 +1448,8 @@
 
     document.getElementById('gate-gemini-err').textContent = '';
 
+    document.getElementById('gate-gemini-model').value = getActiveGeminiModel();
+
     const keyInput = document.getElementById('gate-gemini-key');
 
     if (keyInput) keyInput.focus();
@@ -1440,7 +1462,7 @@
 
     const key = document.getElementById('gate-gemini-key').value.trim();
 
-    const model = document.getElementById('gate-gemini-model').value.trim() || 'gemini-2.5-flash';
+    const model = document.getElementById('gate-gemini-model').value.trim() || DEFAULT_GEMINI_MODEL;
 
     const errEl = document.getElementById('gate-gemini-err');
 
@@ -1499,6 +1521,12 @@
     const loginBtn = document.getElementById('login-btn');
 
     if (loginBtn) loginBtn.addEventListener('click', handleLogin);
+
+
+
+    // Migracja przestarzałego modelu jeśli był zapisany w pamięci przeglądarki
+
+    getActiveGeminiModel();
 
 
 
@@ -1604,7 +1632,7 @@
 
     const savedKey = (localStorage.getItem('neuro_gemini_key') || '').trim();
 
-    const savedModel = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
+    const savedModel = getActiveGeminiModel();
 
 
 
@@ -1714,13 +1742,19 @@
 
 
 
-  function openSettings() { openModal('modal-settings'); }
+  function openSettings() {
+
+    document.getElementById('set-gemini-model').value = getActiveGeminiModel();
+
+    openModal('modal-settings');
+
+  }
 
   async function saveSettings() {
 
     const key = document.getElementById('set-gemini-key').value.trim();
 
-    const model = document.getElementById('set-gemini-model').value.trim() || 'gemini-2.5-flash';
+    const model = document.getElementById('set-gemini-model').value.trim() || DEFAULT_GEMINI_MODEL;
 
     if (key) localStorage.setItem('neuro_gemini_key', key);
 
