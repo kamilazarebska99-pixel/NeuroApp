@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>NeuroApp</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181c24;
+      --surface-2: #212733;
+      --text: #eef1f5;
+      --muted: #9aa3b2;
+      --accent: #8fb996;
+      --amber: #e0a458;
+      --danger: #e07a7a;
+      --border: #2a3140;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; line-height: 1.45; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    .hidden { display: none !important; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 10px; }
+    h3 { font-size: 0.92rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 16px 0 8px; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 13px; cursor: pointer; font-weight: 500; transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #0e1410; border-color: var(--accent); font-weight: 600; }
+    .btn-amber { background: rgba(224,164,88,0.16); color: var(--amber); border-color: rgba(224,164,88,0.38); }
+    .btn-danger { background: rgba(224,122,122,0.14); color: var(--danger); border-color: rgba(224,122,122,0.35); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], textarea, select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 76px; }
+    .badge {
+      display: inline-block; font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .badge-amber { background: rgba(224,164,88,0.16); color: var(--amber); border-color: rgba(224,164,88,0.35); }
+    .badge-danger { background: rgba(224,122,122,0.16); color: var(--danger); border-color: rgba(224,122,122,0.35); }
+    .badge-accent { background: rgba(143,185,150,0.16); color: var(--accent); border-color: rgba(143,185,150,0.35); }
+    .task-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .task-item.done { opacity: 0.55; }
+    .task-item.done .task-title { text-decoration: line-through; }
+    .task-item.deferred { opacity: 0.7; border-style: dashed; }
+    .check-btn {
+      width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--border);
+      background: transparent; cursor: pointer; flex-shrink: 0; display: grid; place-items: center;
+      color: #0e1410; font-weight: 800; font-size: 0.85rem;
+    }
+    .check-btn.checked { background: var(--accent); border-color: var(--accent); }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,17,21,0.96);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+    nav.bottom-nav button {
+      background: transparent; border: none; color: var(--muted); font-size: 0.76rem;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; cursor: pointer;
+    }
+    nav.bottom-nav button.active { color: var(--accent); font-weight: 600; }
+    .nav-icon { font-size: 1.15rem; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px 6px; max-width: 680px; margin: 0 auto;
+    }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--surface-2); border: 1px solid var(--accent); color: var(--text);
+      padding: 10px 16px; border-radius: 10px; z-index: 100; font-size: 0.88rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); max-width: 92vw;
+    }
+    .preview-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+    .ai-box {
+      background: rgba(143,185,150,0.08); border: 1px solid rgba(143,185,150,0.28);
+      border-radius: 12px; padding: 12px; font-size: 0.92rem; white-space: pre-wrap;
+    }
+    .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .pill-tabs button {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.82rem; cursor: pointer;
+    }
+    .pill-tabs button.active { background: var(--accent); color: #0e1410; border-color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- LOGIN -->
+  <div id="login-view" class="wrap" style="padding-top: 64px;">
+    <div class="card col" style="gap: 12px;">
+      <h1>NeuroApp</h1>
+      <p class="muted">Zaloguj się swoim kontem Supabase, aby wczytać dane.</p>
+      <input id="login-email" type="email" placeholder="Twój e-mail" autocomplete="email" />
+      <input id="login-pass" type="password" placeholder="Hasło" autocomplete="current-password" />
+      <button class="btn btn-primary" onclick="handleLogin()">Zaloguj się</button>
+      <p id="login-err" class="muted" style="color: var(--danger);"></p>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">Checklisty</h1>
+        <p id="page-sub" class="muted"></p>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" onclick="openSettings()">⚙️</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ONBOARDING BANNER -->
+      <div id="onboarding-banner" class="card hidden" style="border-color: var(--accent);">
+        <div class="row-between">
+          <div>
+            <strong>Pierwsza konfiguracja AI</strong>
+            <p class="muted">4 krótkie pytania → zaproponuję max 3 rutyny startowe (baza + wersja 5 min).</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openOnboarding()">Start</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: ZADANIA -->
+      <section id="tab-tasks">
+        <div class="card">
+          <div class="row-between" style="margin-bottom: 10px;">
+            <input id="task-date" type="date" style="max-width: 170px;" onchange="loadTasksForDate()" />
+            <div class="row">
+              <button class="btn btn-sm" id="energy-btn" onclick="toggleEnergyMode()">Tryb: Baza</button>
+              <button class="btn btn-amber btn-sm" onclick="openChaosModal()">Chaos</button>
+            </div>
+          </div>
+          <div class="col">
+            <input id="new-task-title" type="text" placeholder="Dodaj zadanie na ten dzień..." />
+            <div class="row">
+              <select id="new-task-bucket" style="max-width: 150px;">
+                <option value="priority">Priorytet</option>
+                <option value="other">Inne</option>
+              </select>
+              <button class="btn btn-primary" style="flex:1;" onclick="addTask()">Dodaj</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="routine-alerts"></div>
+
+        <h3>Rutyny</h3>
+        <div id="list-routines"></div>
+
+        <h3>Priorytety</h3>
+        <div id="list-priority"></div>
+
+        <h3>Inne</h3>
+        <div id="list-other"></div>
+
+        <div id="deferred-wrap" class="hidden">
+          <h3>Odłożone świadomie</h3>
+          <div id="list-deferred"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DZIENNIK -->
+      <section id="tab-journal" class="hidden">
+        <div class="pill-tabs">
+          <button id="jtab-daily" class="active" onclick="switchJournalSub('daily')">Wieczorny dziennik</button>
+          <button id="jtab-weekly" onclick="switchJournalSub('weekly')">Tydzień w pigułce</button>
+          <button id="jtab-history" onclick="switchJournalSub('history')">Historia</button>
+        </div>
+
+        <div id="journal-daily">
+          <div class="card col">
+            <div class="row-between">
+              <h2 style="margin:0;">3 pytania na koniec dnia</h2>
+              <span id="journal-step-badge" class="badge badge-accent">Krok 1 / 3</span>
+            </div>
+            <div id="jstep-1" class="col">
+              <label class="muted">1. Co udało się dzisiaj wykonać?</label>
+              <textarea id="j-q1" placeholder="Nawet drobne rzeczy..."></textarea>
+              <button class="btn btn-primary" onclick="journalNext(2)">Dalej</button>
+            </div>
+            <div id="jstep-2" class="col hidden">
+              <label class="muted">2. Co się nie udało i jakie były przyczyny?</label>
+              <textarea id="j-q2" placeholder="Bez biczowania — same fakty i przyczyny..."></textarea>
+              <div class="row">
+                <button class="btn" onclick="journalNext(1)">Wstecz</button>
+                <button class="btn btn-primary" style="flex:1;" onclick="journalNext(3)">Dalej</button>
+              </div>
+            </div>
+            <div id="jstep-3" class="col hidden">
+              <label class="muted">3. Jaki ogólnie był dzień (obowiązki, chęci, energia)?</label>
+              <textarea id="j-q3" placeholder="Np. mało snu, dużo bodźców, wysoka energia rano..."></textarea>
+              <div class="row">
+                <button class="btn" onclick="journalNext(2)">Wstecz</button>
+                <button class="btn btn-primary" style="flex:1;" onclick="submitJournal()">Zapisz i podsumuj z AI</button>
+              </div>
+            </div>
+          </div>
+          <div id="journal-ai-result" class="hidden card">
+            <h2>Podsumowanie i korekta AI</h2>
+            <div id="journal-ai-text" class="ai-box"></div>
+          </div>
+        </div>
+
+        <div id="journal-weekly" class="hidden">
+          <div class="card col">
+            <h2>Tydzień w pigułce</h2>
+            <p class="muted">Na podstawie ostatnich 7 dni z dziennika i rutyn AI wskaże, co siada, co przerywa ciągłość i 1 korektę na kolejny tydzień.</p>
+            <button class="btn btn-primary" onclick="generateWeeklyReview()">Generuj podsumowanie tygodnia</button>
+          </div>
+          <div id="weekly-list"></div>
+        </div>
+
+        <div id="journal-history" class="hidden">
+          <div id="journal-history-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PORZĄDKI -->
+      <section id="tab-declutter" class="hidden">
+        <div class="card col">
+          <h2>Porządki krok po kroku</h2>
+          <p class="muted">Zdjęcia <strong>nie są zapisywane</strong> w bazie — idą tylko na bieżąco do analizy AI. Na końcu zostaje samo podsumowanie.</p>
+          <input id="declutter-file" type="file" accept="image/*" capture="environment" onchange="handleDeclutterImage(event)" />
+          <img id="declutter-preview" class="preview-img hidden" alt="Podgląd" />
+        </div>
+
+        <div id="declutter-setup" class="card col hidden">
+          <h2>Zanim zaczniemy: 2 pytania</h2>
+          <input id="declutter-goal" type="text" placeholder="1. Co dokładnie chcesz tu osiągnąć?" />
+          <input id="declutter-idea" type="text" placeholder="2. Czy masz już jakiś swój pomysł? (opcjonalnie)" />
+          <button class="btn btn-primary" onclick="startDeclutterSession()">Rozpocznij (1 krok na raz)</button>
+        </div>
+
+        <div id="declutter-active" class="card col hidden">
+          <div class="row-between">
+            <span class="badge badge-accent" id="declutter-step-badge">Krok 1</span>
+            <span class="muted" id="declutter-checkpoint-info"></span>
+          </div>
+          <div id="declutter-step-text" class="ai-box"></div>
+          <div id="declutter-checkpoint-box" class="hidden col">
+            <p class="muted">Czas na weryfikację postępu — wrzuć aktualne zdjęcie, żeby dostosować kolejne kroki.</p>
+            <input id="declutter-checkpoint-file" type="file" accept="image/*" capture="environment" onchange="handleCheckpointImage(event)" />
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" style="flex:1;" onclick="nextDeclutterStep()">Wykonane → następny krok</button>
+            <button class="btn btn-danger" onclick="finishDeclutterSession()">Zakończ</button>
+          </div>
+        </div>
+
+        <h3>Zapisane podsumowania</h3>
+        <div id="declutter-history"></div>
+      </section>
+
+      <!-- TAB 4: AI / CHAOS / RUTYNY -->
+      <section id="tab-ai" class="hidden">
+        <div class="card col">
+          <h2>Zarządzaj rutynami</h2>
+          <input id="r-title" type="text" placeholder="Nazwa rutyny" />
+          <input id="r-base" type="text" placeholder="Wersja bazowa (normalny dzień)" />
+          <input id="r-floor" type="text" placeholder="Wersja minimalna 5 min (gorszy dzień)" />
+          <button class="btn btn-primary" onclick="addRoutineManual()">Dodaj rutynę</button>
+        </div>
+        <div id="manage-routines-list"></div>
+      </section>
+    </main>
+
+    <!-- MODAL: CHAOS -->
+    <div id="modal-chaos" class="card hidden" style="position:fixed; inset:16px; top:auto; bottom:88px; max-width:648px; margin:0 auto; z-index:80; box-shadow:0 16px 48px rgba(0,0,0,0.6);">
+      <div class="row-between" style="margin-bottom:8px;">
+        <h2>Mam chaos w głowie</h2>
+        <button class="btn btn-sm" onclick="closeModal('modal-chaos')">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom:8px;">Wyrzuć wszystko, co Ci siedzi w głowie. AI rozbije to na priorytety, inne i odłożone świadomie.</p>
+      <textarea id="chaos-input" placeholder="Np. pranie, faktury, odpisać Grażynie, posprzątać biurko..."></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="processChaos()">Uporządkuj z AI</button>
+      </div>
+    </div>
+
+    <!-- MODAL: ONBOARDING -->
+    <div id="modal-onboarding" class="card hidden" style="position:fixed; inset:16px; max-height:86vh; overflow-y:auto; max-width:648px; margin:0 auto; z-index:90; box-shadow:0 16px 48px rgba(0,0,0,0.7);">
+      <div class="row-between" style="margin-bottom:8px;">
+        <h2>Pierwsza konfiguracja AI</h2>
+        <button class="btn btn-sm" onclick="closeModal('modal-onboarding')">✕</button>
+      </div>
+      <div class="col">
+        <label class="muted">1. Co chcesz osiągnąć / zmienić w najbliższych 30 dniach?</label>
+        <textarea id="ob-goal"></textarea>
+        <label class="muted">2. Kiedy masz najwięcej energii?</label>
+        <input id="ob-peak" type="text" placeholder="Np. rano 8–12" />
+        <label class="muted">3. Kiedy spadasz z baterią?</label>
+        <input id="ob-low" type="text" placeholder="Np. późne popołudnie 16–19" />
+        <label class="muted">4. Co najczęściej przerywa Twoje rutyny?</label>
+        <input id="ob-drop" type="text" placeholder="Np. nuda, za duży próg, brak czasu" />
+        <button class="btn btn-primary" onclick="runOnboardingAI()">Zaproponuj max 3 rutyny</button>
+        <div id="ob-result" class="hidden col" style="margin-top:8px;">
+          <div id="ob-preview" class="ai-box"></div>
+          <button class="btn btn-primary" onclick="saveOnboardingRoutines()">Zapisz te rutyny i zakończ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: SETTINGS -->
+    <div id="modal-settings" class="card hidden" style="position:fixed; inset:16px; top:auto; bottom:88px; max-width:648px; margin:0 auto; z-index:90; box-shadow:0 16px 48px rgba(0,0,0,0.7);">
+      <div class="row-between" style="margin-bottom:8px;">
+        <h2>Ustawienia</h2>
+        <button class="btn btn-sm" onclick="closeModal('modal-settings')">✕</button>
+      </div>
+      <div class="col">
+        <label class="muted">Klucz Gemini API (zapisywany wyłącznie lokalnie na tym urządzeniu)</label>
+        <input id="set-gemini-key" type="password" placeholder="AIza..." />
+        <label class="muted">Model Gemini</label>
+        <input id="set-gemini-model" type="text" value="gemini-2.5-flash" />
+        <label class="muted">Godzina przypomnienia na dziennik wieczorny</label>
+        <input id="set-journal-time" type="time" value="21:30" />
+        <button class="btn btn-primary" onclick="saveSettings()">Zapisz ustawienia</button>
+        <button class="btn" onclick="openOnboarding()">Uruchom ponownie onboarding AI</button>
+        <button class="btn btn-danger" onclick="handleLogout()">Wyloguj się</button>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button id="nav-tasks" class="active" onclick="switchTab('tasks')"><span class="nav-icon">✓</span>Zadania</button>
+      <button id="nav-journal" onclick="switchTab('journal')"><span class="nav-icon">✎</span>Dziennik</button>
+      <button id="nav-declutter" onclick="switchTab('declutter')"><span class="nav-icon">◎</span>Porządki</button>
+      <button id="nav-ai" onclick="switchTab('ai')"><span class="nav-icon">↻</span>Rutyny</button>
+    </nav>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://ujvyqvoyybngkwmwrulg.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_0mAefLQPum_ksmK6KrfxJw_BvxL5O8k';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let energyMode = 'base'; // 'base' | 'floor'
+  let currentDate = todayISO();
+  let routinesCache = [];
+  let tasksCache = [];
+  let suggestedOnboardingRoutines = [];
+
+  // Porządki (wyłącznie w pamięci RAM — zero zapisu zdjęć)
+  let declutterState = {
+    imageB64: null, mime: 'image/jpeg', goal: '', idea: '',
+    steps: [], index: 0, checkpoints: 0, sessionId: null
+  };
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+  function addDays(iso, delta) {
+    const d = new Date(iso + 'T12:00:00');
+    d.setDate(d.getDate() + delta);
+    return d.toISOString().slice(0, 10);
+  }
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  // --- GEMINI API ---
+  async function callGemini(prompt, imageB64 = null, mime = 'image/jpeg', jsonMode = false) {
+    const key = localStorage.getItem('neuro_gemini_key');
+    const model = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
+    if (!key) {
+      openSettings();
+      throw new Error('Wpisz klucz Gemini API w Ustawieniach.');
+    }
+    const parts = [{ text: prompt }];
+    if (imageB64) parts.push({ inlineData: { mimeType: mime, data: imageB64 } });
+    const body = { contents: [{ parts }] };
+    if (jsonMode) body.generationConfig = { responseMimeType: 'application/json' };
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Błąd Gemini API');
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  }
+
+  // --- AUTH ---
+  async function init() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      showApp();
+    } else {
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+  }
+  async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-pass').value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      document.getElementById('login-err').textContent = error.message;
+      return;
+    }
+    showApp();
+  }
+  async function handleLogout() {
+    await sb.auth.signOut();
+    location.reload();
+  }
+  async function showApp() {
+    document.getElementById('login-view').classList.add('hidden');
+    document.getElementById('app-view').classList.remove('hidden');
+    document.getElementById('task-date').value = currentDate;
+    document.getElementById('set-gemini-key').value = localStorage.getItem('neuro_gemini_key') || '';
+    document.getElementById('set-gemini-model').value = localStorage.getItem('neuro_gemini_model') || 'gemini-2.5-flash';
+    await loadSettings();
+    await loadRoutines();
+    await carryoverAndSeedToday();
+    await loadTasksForDate();
+    loadJournalHistory();
+    loadDeclutterHistory();
+  }
+
+  async function loadSettings() {
+    const { data } = await sb.from('app_settings').select('*').eq('id', 1).maybeSingle();
+    if (data) {
+      document.getElementById('set-journal-time').value = (data.journal_reminder_time || '21:30').slice(0,5);
+      if (!data.onboarding_completed) {
+        document.getElementById('onboarding-banner').classList.remove('hidden');
+      } else {
+        document.getElementById('onboarding-banner').classList.add('hidden');
+      }
+    }
+  }
+  function openSettings() { document.getElementById('modal-settings').classList.remove('hidden'); }
+  async function saveSettings() {
+    localStorage.setItem
