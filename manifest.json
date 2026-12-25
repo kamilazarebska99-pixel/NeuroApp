@@ -1,6 +1,6 @@
 {
-  "name": "NeuroStep",
-  "short_name": "NeuroStep",
+  "name": "NeuroApp",
+  "short_name": "NeuroApp",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f1115",
